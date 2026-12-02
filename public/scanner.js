@@ -333,9 +333,9 @@
     }
 
     /** Yes/No fields (e.g. LADP) as coloured badges: green tick, red cross, grey when empty. */
-    function flagsHtml(flags) {
+    function flagsHtml(flags, big) {
         if (!flags || !flags.length) { return ''; }
-        return '<div class="ss-flags">' + flags.map(function (f) {
+        return '<div class="ss-flags' + (big ? ' ss-flags-big' : '') + '">' + flags.map(function (f) {
             var cls = f.value === true ? 'ss-flag-yes' : (f.value === false ? 'ss-flag-no' : 'ss-flag-unset');
             var icon = f.value === true ? 'ti-circle-check' : (f.value === false ? 'ti-circle-x' : 'ti-help-circle');
             var word = f.value === true ? t.yes : (f.value === false ? t.no : '-');
@@ -343,31 +343,7 @@
         }).join('') + '</div>';
     }
 
-    var openTimer = null;
-    function openSoon(url) {
-        var secs = 2;
-        var bar = document.createElement('div');
-        bar.className = 'd-flex align-items-center gap-2 mt-2 ss-opening';
-        bar.innerHTML = '<span class="text-muted flex-fill"></span>' +
-            '<button type="button" class="btn btn-sm btn-outline-secondary">' + esc(t.stay) + '</button>' +
-            '<a class="btn btn-sm btn-primary" href="' + esc(url) + '">' + esc(t.open) + '</a>';
-        $('ss-results').appendChild(bar);
-        var label = bar.querySelector('span');
-        var tickOpen = function () {
-            label.textContent = (t.opening || '%d').replace('%d', secs);
-            if (secs <= 0) { window.location.href = url; return; }
-            secs--;
-            openTimer = setTimeout(tickOpen, 1000);
-        };
-        bar.querySelector('button').addEventListener('click', function () {
-            clearTimeout(openTimer);
-            bar.remove();
-        });
-        tickOpen();
-    }
-
     function renderResults(code, results, data) {
-        clearTimeout(openTimer);
         data = data || {};
         var box = $('ss-results');
         var html = '<div class="ss-code">' + esc(code) + '</div>';
@@ -417,7 +393,7 @@
                 '<div class="small text-muted">' + esc(r.typename) + (r.entity ? ' · ' + esc(r.entity) : '') + '</div>' +
                 '<div class="small">' + esc(t.serial) + ': ' + esc(r.serial || '-') +
                 ' · ' + esc(t.otherserial) + ': ' + esc(r.otherserial || '-') + '</div>' +
-                flagsHtml(r.flags) +
+                (results.length > 1 ? flagsHtml(r.flags) : '') +
                 '</div><i class="ti ti-chevron-right"></i></div></a>';
         });
         html += '</div>';
@@ -427,9 +403,14 @@
         prefillAssign(code, false);
         prefillCreate(code, false);
 
-        if (results.length === 1 && cfg.autoOpen) {
-            // Single match: show it (with LADP etc.) for a moment, then open the asset.
-            openSoon(results[0].url);
+        if (results.length === 1) {
+            // Single match: big Yes/No panel (e.g. LADP) and an Open button. No automatic redirect.
+            var one = results[0];
+            var extra = document.createElement('div');
+            extra.innerHTML = flagsHtml(one.flags, true) +
+                '<a class="btn btn-primary btn-lg w-100 mt-3 ss-open" href="' + esc(one.url) + '">' +
+                '<i class="ti ti-external-link me-2"></i>' + esc(t.openasset) + '</a>';
+            box.appendChild(extra);
         }
     }
 

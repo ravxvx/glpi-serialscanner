@@ -15,7 +15,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
 1. Otwierasz **Narzędzia > Skaner numerów seryjnych** w przeglądarce telefonu i włączasz aparat.
 2. Domyślnie skaner czyta tylko **kody kreskowe** (tryb „Kod kreskowy (S/N)”), żeby kod QR obok nie przeszkadzał. Przełącznik „Wszystkie kody” włącza też QR i Data Matrix. Skaner przeszukuje cały obraz (także lekko przechylony), więc nie trzeba dokładnie celować; na Androidzie używa też wbudowanego czytnika kodów telefonu. Są przyciski przybliżenia i latarki (jeśli telefon je obsługuje), a dotknięcie obrazu wyostrza. Skanujesz kod kreskowy lub QR (Code 128, Code 39, EAN, UPC, ITF, Data Matrix, QR, PDF417). Numer można też wpisać ręcznie.
 3. Wtyczka szuka sprzętu po **numerze seryjnym i numerze inwentarzowym** w: komputerach, monitorach, telefonach, drukarkach, urządzeniach sieciowych i peryferiach, tylko w Twoich jednostkach.
-   - Jedno trafienie: pokazuje sprzęt przez 2 sekundy (z przyciskiem „Zostań”) i otwiera jego kartę.
+   - Jedno trafienie: pokazuje sprzęt z dużymi, kolorowymi polami Tak/Nie (np. LADP) i przycisk „Otwórz kartę sprzętu”. Nie przekierowuje samo.
    - Przy każdym znalezionym sprzęcie widać pola Tak/Nie z wtyczki Fields (np. **LADP**, BYOD z bloku „IT Info”) jako zielony ✓ albo czerwony ✗.
    - Kilka trafień: pokazuje listę.
    - Brak trafień: proponuje **dodanie nowego sprzętu** z tym numerem (typ, nazwa, nr inwentarzowy, lokalizacja; trafia do bieżącej jednostki, a po dodaniu otwiera się jego karta). Niżej można też zapisać numer do istniejącego sprzętu (jako S/N albo nr inwentarzowy). Istniejący numer nadpisze tylko po zaznaczeniu „Nadpisz”. Zmiana trafia do historii sprzętu.
@@ -33,7 +33,7 @@ To samo ręcznym linkiem: `.../plugins/serialscanner/front/scan.php?itemtype=Com
 
 ## Instalacja
 
-1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.6.0.zip`).
+1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.7.0.zip`).
 2. W GLPI: **Konfiguracja > Wtyczki**, przy „Serial Scanner” kliknij **Zainstaluj**, potem **Włącz**.
 3. Wtyczka nie tworzy tabel w bazie, więc deinstalacja niczego nie zostawia.
 

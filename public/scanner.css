@@ -26,3 +26,13 @@
 .ss-flag-yes { background: #d3f4dc; color: #1b7a34; }
 .ss-flag-no { background: #fbdcdc; color: #b42318; }
 .ss-flag-unset { background: #eef0f3; color: #667382; }
+.ss-flags-big { flex-direction: column; gap: 10px; margin-top: 14px; }
+.ss-flags-big .ss-flag {
+    display: flex; justify-content: center; gap: 12px; width: 100%;
+    padding: 18px 16px; border-radius: 12px; font-size: 2rem; font-weight: 800; letter-spacing: .5px;
+    border: 3px solid currentColor;
+}
+.ss-flags-big .ss-flag i { font-size: 2.4rem; }
+.ss-flags-big .ss-flag-yes { background: #2fb344; color: #fff; border-color: #1b7a34; }
+.ss-flags-big .ss-flag-no { background: #d63939; color: #fff; border-color: #a11d1d; }
+.ss-open { min-height: 52px; font-size: 1.1rem; }

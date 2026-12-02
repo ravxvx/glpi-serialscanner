@@ -6,7 +6,7 @@
 
 use GlpiPlugin\Serialscanner\Scanner;
 
-define('PLUGIN_SERIALSCANNER_VERSION', '1.6.0');
+define('PLUGIN_SERIALSCANNER_VERSION', '1.7.0');
 define('PLUGIN_SERIALSCANNER_MIN_GLPI', '10.0.0');
 define('PLUGIN_SERIALSCANNER_MAX_GLPI', '12.0.99');
 

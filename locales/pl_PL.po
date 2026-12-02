@@ -148,8 +148,5 @@ msgstr "Przybliżenie"
 msgid "Light"
 msgstr "Latarka"
 
-msgid "Stay here"
-msgstr "Zostań"
-
-msgid "Opening the asset in %d s…"
-msgstr "Otwieram kartę za %d s…"
+msgid "Open the asset"
+msgstr "Otwórz kartę sprzętu"
