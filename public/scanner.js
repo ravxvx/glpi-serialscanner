@@ -343,10 +343,43 @@
         }).join('') + '</div>';
     }
 
+    // Copies text inside a tap. Synchronous first (works on phones even if focus changes right after).
+    function copyText(text) {
+        var ok = false;
+        try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+        } catch (e) { ok = false; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            try { navigator.clipboard.writeText(text).catch(function () {}); ok = true; } catch (e) {}
+        }
+        return ok;
+    }
+
+    function bindCopy(root) {
+        root.querySelectorAll('.ss-copy').forEach(function (b) {
+            b.addEventListener('click', function () {
+                var ok = copyText(b.getAttribute('data-copy'));
+                b.querySelector('span').textContent = ok ? t.copied : t.copy;
+                if (ok) { setTimeout(function () { b.querySelector('span').textContent = t.copy; }, 2000); }
+            });
+        });
+    }
+
     function renderResults(code, results, data) {
         data = data || {};
         var box = $('ss-results');
-        var html = '<div class="ss-code">' + esc(code) + '</div>';
+        var html = '<div class="ss-code d-flex align-items-center gap-2"><span class="flex-fill">' + esc(code) + '</span>' +
+            '<button type="button" class="btn btn-sm btn-outline-secondary ss-copy" data-copy="' + esc(code) + '">' +
+            '<i class="ti ti-copy me-1"></i><span>' + esc(t.copy) + '</span></button></div>';
         if (data.raw && data.raw !== code) {
             html += '<div class="small text-muted mb-2 ss-raw">' + esc(t.rawcode) + ': ' + esc(data.raw) + '</div>';
         }
@@ -359,6 +392,7 @@
             html += '<button type="button" id="ss-rescan" class="btn btn-primary btn-lg w-100 mt-1">' +
                 '<i class="ti ti-barcode me-2"></i>' + esc(t.scan_sn) + '</button>';
             box.innerHTML = html;
+            bindCopy(box);
             prefillAssign('', false);
             prefillCreate('', false);
             $('ss-rescan').addEventListener('click', function () {
@@ -374,6 +408,7 @@
         if (!results.length) {
             html += '<div class="alert alert-warning mb-0">' + esc(t.none) + '</div>';
             box.innerHTML = html;
+            bindCopy(box);
             prefillAssign(code, true);
             // A link without a serial is not worth creating an asset from.
             prefillCreate(code, data.note !== 'url');
@@ -398,6 +433,7 @@
         });
         html += '</div>';
         box.innerHTML = html;
+        bindCopy(box);
 
         // Matches found: keep the save form available but out of the way.
         prefillAssign(code, false);
@@ -420,7 +456,9 @@
                             esc((t.setto || '%1$s: %2$s').replace('%1$s', f.label).replace('%2$s', to ? t.yes : t.no)) + '</button>';
                     }).join('') + '</div>';
             }
+            var noLadp = (one.flags || []).some(function (f) { return /ladp/i.test(f.label + ' ' + (f.name || '')) && f.value === false; });
             extra.innerHTML = flagsHtml(one.flags, true) +
+                (noLadp ? '<div class="alert alert-warning ss-noladp mt-2 mb-0"><i class="ti ti-alert-triangle me-2"></i>' + esc(t.noladp) + '</div>' : '') +
                 (isAsus ? '<button type="button" class="btn btn-outline-primary btn-lg w-100 mt-3 ss-asus">' +
                     '<i class="ti ti-shield-check me-2"></i>' + esc(t.asuscheck) + '</button>' +
                     '<div class="alert alert-info py-2 mt-2 mb-0 d-none ss-asus-msg"></div>' : '') +
@@ -435,22 +473,7 @@
                     var msg = extra.querySelector('.ss-asus-msg');
                     // Copy BEFORE opening the new tab: once the ASUS tab has focus, this page may no
                     // longer write to the clipboard (that is why 1.9.0 did not copy on phones).
-                    var ok = false;
-                    try {
-                        var ta = document.createElement('textarea');
-                        ta.value = sn;
-                        ta.setAttribute('readonly', '');
-                        ta.style.position = 'fixed';
-                        ta.style.top = '-1000px';
-                        document.body.appendChild(ta);
-                        ta.select();
-                        ta.setSelectionRange(0, sn.length);
-                        ok = document.execCommand('copy');
-                        document.body.removeChild(ta);
-                    } catch (e) { ok = false; }
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        try { navigator.clipboard.writeText(sn).catch(function () {}); ok = true; } catch (e) {}
-                    }
+                    var ok = copyText(sn);
                     msg.innerHTML = esc(ok ? t.asuscopied : (t.asuscopyfail || '%s').replace('%s', '')) +
                         '<div class="ss-asus-sn mt-2">' + esc(sn) + '</div>';
                     msg.classList.remove('d-none');

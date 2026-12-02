@@ -168,3 +168,12 @@ msgstr "Po sprawdzeniu zaktualizuj:"
 
 msgid "%1$s set to %2$s."
 msgstr "%1$s ustawione na: %2$s."
+
+msgid "Copy"
+msgstr "Kopiuj"
+
+msgid "Copied"
+msgstr "Skopiowano"
+
+msgid "No LADP: a loan device is needed if this device goes for repair."
+msgstr "Brak LADP: jeśli sprzęt idzie do naprawy, potrzebny jest laptop zastępczy (loan device)."

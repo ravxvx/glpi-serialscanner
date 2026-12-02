@@ -128,6 +128,9 @@ $config = [
         'asuscopyfail' => __('Copy the serial number by hand: %s', 'serialscanner'),
         'setto'        => __('Set %1$s: %2$s', 'serialscanner'),
         'setflags'     => __('Update after checking:', 'serialscanner'),
+        'copy'         => __('Copy', 'serialscanner'),
+        'copied'       => __('Copied', 'serialscanner'),
+        'noladp'       => __('No LADP: a loan device is needed if this device goes for repair.', 'serialscanner'),
     ],
 ];
 ?>

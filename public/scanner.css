@@ -41,3 +41,4 @@
 .ss-asus, .ss-setflag { white-space: normal; }
 .ss-asus-sn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.3rem; font-weight: 700;
     padding: 6px 10px; border-radius: 6px; background: #fff; color: #1d273b; user-select: all; -webkit-user-select: all; word-break: break-all; }
+.ss-noladp { font-size: 1.1rem; font-weight: 600; }
