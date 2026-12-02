@@ -467,19 +467,7 @@
                 '<i class="ti ti-external-link me-2"></i>' + esc(t.openasset) + '</a>';
             box.appendChild(extra);
 
-            var asusBtn = extra.querySelector('.ss-asus');
-            if (asusBtn) {
-                asusBtn.addEventListener('click', function () {
-                    var msg = extra.querySelector('.ss-asus-msg');
-                    // Copy BEFORE opening the new tab: once the ASUS tab has focus, this page may no
-                    // longer write to the clipboard (that is why 1.9.0 did not copy on phones).
-                    var ok = copyText(sn);
-                    msg.innerHTML = '<div class="w-100">' + esc(ok ? t.asuscopied : (t.asuscopyfail || '%s').replace('%s', '')) +
-                        '<div class="ss-asus-sn mt-2">' + esc(sn) + '</div></div>';
-                    msg.classList.remove('d-none');
-                    window.open(cfg.asusUrl, '_blank', 'noopener');
-                });
-            }
+            bindAsus(extra.querySelector('.ss-asus'), extra.querySelector('.ss-asus-msg'), function () { return sn; });
             extra.querySelectorAll('.ss-setflag').forEach(function (b) {
                 b.addEventListener('click', function () {
                     var form = $('ss-flag-form');
@@ -493,6 +481,31 @@
                 });
             });
         }
+    }
+
+    /** ASUS warranty button: copy the serial, then open the ASUS page. */
+    function bindAsus(btn, msg, getSn) {
+        if (!btn || btn.getAttribute('data-ss-bound')) { return; }
+        btn.setAttribute('data-ss-bound', '1');
+        btn.addEventListener('click', function () {
+            var sn = getSn();
+            // Copy BEFORE opening the new tab: once the ASUS tab has focus, this page may no
+            // longer write to the clipboard (that is why 1.9.0 did not copy on phones).
+            var ok = copyText(sn);
+            msg.innerHTML = '<div class="w-100">' + esc(ok ? t.asuscopied : (t.asuscopyfail || '%s').replace('%s', '')) +
+                '<div class="ss-asus-sn mt-2">' + esc(sn) + '</div></div>';
+            msg.classList.remove('d-none');
+            window.open(cfg.asusUrl, '_blank', 'noopener');
+        });
+    }
+
+    /** New-asset form: show the Yes/No switches (LADP, BYOD) of the chosen asset type. */
+    function syncCreateFlags() {
+        var sel = $('ss-create-type');
+        if (!sel) { return; }
+        document.querySelectorAll('[data-ss-flagtype]').forEach(function (el) {
+            el.classList.toggle('d-none', el.getAttribute('data-ss-flagtype') !== sel.value);
+        });
     }
 
     function lookup(raw) {
@@ -558,6 +571,14 @@
                 }
             });
         }
+        var createType = $('ss-create-type');
+        if (createType) {
+            createType.addEventListener('change', syncCreateFlags);
+            syncCreateFlags();
+        }
+        bindAsus($('ss-create-asus'), $('ss-create-asus-msg'), function () {
+            return ($('ss-create-serial') || {}).value || $('ss-code').value;
+        });
         $('ss-manual').addEventListener('submit', function (e) {
             e.preventDefault();
             lookup($('ss-code').value);
