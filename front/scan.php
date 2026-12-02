@@ -36,8 +36,26 @@ if (isset($_POST['assign'])) {
     Html::redirect($result['ok'] ? $result['url'] : $page_url);
 }
 
+// ---- Create a new asset with the scanned serial ----
+if (isset($_POST['create'])) {
+    $result = Scanner::create(
+        (string) ($_POST['itemtype'] ?? ''),
+        (string) ($_POST['name'] ?? ''),
+        (string) ($_POST['serial'] ?? ''),
+        (string) ($_POST['otherserial'] ?? ''),
+        (int) ($_POST['locations_id'] ?? 0)
+    );
+    Session::addMessageAfterRedirect(
+        htmlspecialchars($result['message']),
+        false,
+        $result['ok'] ? INFO : ERROR
+    );
+    Html::redirect($result['url'] ?? $page_url);
+}
+
 // ---- Page ----
 $updatable = Scanner::getUpdatableTypes();
+$creatable = Scanner::getCreatableTypes();
 
 // Optional preselected target asset (e.g. a link from an asset's page).
 $target = null;
@@ -114,10 +132,54 @@ $config = [
     </div>
   </div>
 
+  <?php if ($target === null && count($creatable) > 0) : ?>
+  <div class="card ss-card mt-3 d-none" id="ss-create-card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-plus me-2"></i><?php echo htmlspecialchars(__('Add a new asset with this number', 'serialscanner')); ?></h3>
+    </div>
+    <div class="card-body">
+      <form method="post" action="<?php echo htmlspecialchars($page_url); ?>">
+        <div class="mb-3">
+          <label class="form-label"><?php echo htmlspecialchars(__('Serial number')); ?></label>
+          <input type="text" name="serial" id="ss-create-serial" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><?php echo htmlspecialchars(__('Type')); ?></label>
+          <select name="itemtype" class="form-select">
+            <?php foreach ($creatable as $type) : ?>
+              <option value="<?php echo htmlspecialchars($type); ?>"><?php echo htmlspecialchars($type::getTypeName(1)); ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><?php echo htmlspecialchars(__('Name')); ?></label>
+          <input type="text" name="name" class="form-control" autocomplete="off"
+                 placeholder="<?php echo htmlspecialchars(__('e.g. LAPTOP-ROOM12-03', 'serialscanner')); ?>">
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><?php echo htmlspecialchars(__('Inventory number')); ?></label>
+          <input type="text" name="otherserial" class="form-control" autocomplete="off">
+        </div>
+        <div class="mb-3 ss-picker">
+          <label class="form-label"><?php echo htmlspecialchars(__('Location')); ?></label>
+          <?php Location::dropdown(['name' => 'locations_id', 'entity' => Session::getActiveEntity()]); ?>
+        </div>
+        <div class="form-hint mb-3"><?php echo htmlspecialchars(sprintf(
+            __('Created in the entity: %s. Other details can be filled in on the asset page.', 'serialscanner'),
+            Dropdown::getDropdownName('glpi_entities', Session::getActiveEntity())
+        )); ?></div>
+        <button type="submit" name="create" value="1" class="btn btn-success w-100">
+          <i class="ti ti-plus me-1"></i><?php echo htmlspecialchars(__('Add asset', 'serialscanner')); ?>
+        </button>
+      <?php Html::closeForm(); ?>
+    </div>
+  </div>
+  <?php endif; ?>
+
   <?php if (count($updatable) > 0) : ?>
   <div class="card ss-card mt-3 d-none" id="ss-assign-card">
     <div class="card-header">
-      <h3 class="card-title"><i class="ti ti-pencil me-2"></i><?php echo htmlspecialchars(__('Save this number to an asset', 'serialscanner')); ?></h3>
+      <h3 class="card-title"><i class="ti ti-pencil me-2"></i><?php echo htmlspecialchars($target === null ? __('Or save this number to an existing asset', 'serialscanner') : __('Save this number to an asset', 'serialscanner')); ?></h3>
     </div>
     <div class="card-body">
       <form method="post" action="<?php echo htmlspecialchars($page_url); ?>">

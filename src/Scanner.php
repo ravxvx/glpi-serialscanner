@@ -130,6 +130,69 @@ class Scanner extends CommonGLPI
         return true;
     }
 
+    /** @return string[] */
+    public static function getCreatableTypes(): array
+    {
+        return array_values(array_filter(
+            self::ITEMTYPES,
+            static fn ($type) => class_exists($type) && $type::canCreate()
+        ));
+    }
+
+    /**
+     * Create a new asset with the scanned serial number, in the user's current entity.
+     *
+     * @return array{ok: bool, message: string, url?: string}
+     */
+    public static function create(string $itemtype, string $name, string $serial, string $otherserial, int $locations_id): array
+    {
+        $serial      = self::normalizeCode($serial);
+        $otherserial = self::normalizeCode($otherserial);
+        $name        = trim($name);
+
+        if (!in_array($itemtype, self::getCreatableTypes(), true)) {
+            return ['ok' => false, 'message' => __('You are not allowed to create this type of asset.', 'serialscanner')];
+        }
+        if ($serial === '') {
+            return ['ok' => false, 'message' => __('The scanned code is empty.', 'serialscanner')];
+        }
+
+        // Never create a duplicate: the serial may have been added since the scan.
+        $existing = self::search($serial, 1);
+        if ($existing !== []) {
+            return [
+                'ok'      => false,
+                'message' => sprintf(__('An asset with this number already exists: %s', 'serialscanner'), $existing[0]['name']),
+                'url'     => $existing[0]['url'],
+            ];
+        }
+
+        $input = [
+            'name'        => $name,
+            'serial'      => $serial,
+            'otherserial' => $otherserial,
+            'entities_id' => Session::getActiveEntity(),
+        ];
+        if ($locations_id > 0) {
+            $input['locations_id'] = $locations_id;
+        }
+
+        /** @var CommonDBTM $item */
+        $item = new $itemtype();
+        if (!$item->can(-1, CREATE, $input)) {
+            return ['ok' => false, 'message' => __('You are not allowed to create this type of asset.', 'serialscanner')];
+        }
+        $id = $item->add($input);
+        if (!$id) {
+            return ['ok' => false, 'message' => __('The asset could not be created.', 'serialscanner')];
+        }
+        return [
+            'ok'      => true,
+            'message' => sprintf(__('%1$s created with serial number %2$s.', 'serialscanner'), $itemtype::getTypeName(1), $serial),
+            'url'     => $itemtype::getFormURLWithID($id),
+        ];
+    }
+
     public static function normalizeCode(string $code): string
     {
         // Strip control characters some scanners append, and surrounding spaces.

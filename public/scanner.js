@@ -89,6 +89,14 @@
         lookup(text);
     }
 
+    function prefillCreate(code, show) {
+        var card = $('ss-create-card');
+        var input = $('ss-create-serial');
+        if (!card || !input) { return; }
+        input.value = code;
+        card.classList.toggle('d-none', !show);
+    }
+
     function prefillAssign(code, show) {
         var card = $('ss-assign-card');
         var input = $('ss-assign-code');
@@ -114,7 +122,9 @@
             html += '<div class="alert alert-warning mb-0">' + esc(t.none) + '</div>';
             box.innerHTML = html;
             prefillAssign(code, true);
-            var card = $('ss-assign-card');
+            // A link without a serial is not worth creating an asset from.
+            prefillCreate(code, data.note !== 'url');
+            var card = (data.note !== 'url' && $('ss-create-card')) || $('ss-assign-card');
             if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
             return;
         }
@@ -137,6 +147,7 @@
 
         // Matches found: keep the save form available but out of the way.
         prefillAssign(code, false);
+        prefillCreate(code, false);
 
         if (results.length === 1 && cfg.autoOpen) {
             // Single exact match: jump straight to the asset.

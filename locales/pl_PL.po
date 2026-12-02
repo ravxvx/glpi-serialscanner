@@ -99,3 +99,30 @@ msgstr "Ten kod QR zawiera zakodowany identyfikator producenta, a nie numer sery
 
 msgid "This code is a web link, not a serial number. Scan the barcode next to \"S/N\" on the label instead."
 msgstr "Ten kod to link do strony, a nie numer seryjny. Zeskanuj kod kreskowy obok napisu „S/N” na naklejce."
+
+msgid "You are not allowed to create this type of asset."
+msgstr "Nie masz uprawnień do dodawania tego typu sprzętu."
+
+msgid "An asset with this number already exists: %s"
+msgstr "Sprzęt z tym numerem już istnieje: %s"
+
+msgid "The asset could not be created."
+msgstr "Nie udało się dodać sprzętu."
+
+msgid "%1$s created with serial number %2$s."
+msgstr "Dodano: %1$s z numerem seryjnym %2$s."
+
+msgid "Add a new asset with this number"
+msgstr "Dodaj nowy sprzęt z tym numerem"
+
+msgid "e.g. LAPTOP-ROOM12-03"
+msgstr "np. LAPTOP-SALA12-03"
+
+msgid "Created in the entity: %s. Other details can be filled in on the asset page."
+msgstr "Sprzęt trafi do jednostki: %s. Pozostałe dane uzupełnisz na karcie sprzętu."
+
+msgid "Add asset"
+msgstr "Dodaj sprzęt"
+
+msgid "Or save this number to an existing asset"
+msgstr "Albo zapisz numer do istniejącego sprzętu"
