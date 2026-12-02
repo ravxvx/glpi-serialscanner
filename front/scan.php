@@ -50,7 +50,15 @@ if (isset($_POST['create'])) {
         false,
         $result['ok'] ? INFO : ERROR
     );
-    Html::redirect($result['url'] ?? $page_url);
+    // Go back to the scanner with the new serial, so the asset shows up there with its
+    // Yes/No fields (LADP, BYOD), the ASUS warranty check and the "Set ...: Yes" buttons,
+    // the same as for an asset that was already in the database.
+    $code = Scanner::normalizeCode((string) ($_POST['serial'] ?? ''));
+    Html::redirect(
+        isset($result['url']) && $code !== ''
+            ? $page_url . '?code=' . rawurlencode($code)
+            : $page_url
+    );
 }
 
 // ---- Set a Yes/No field (e.g. LADP) from the scan result ----

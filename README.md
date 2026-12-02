@@ -18,7 +18,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
    - Jedno trafienie: pokazuje sprzęt z dużymi, kolorowymi polami Tak/Nie (np. LADP) i przycisk „Otwórz kartę sprzętu”. Nie przekierowuje samo.
    - Przy każdym znalezionym sprzęcie widać pola Tak/Nie z wtyczki Fields (np. **LADP**, BYOD z bloku „IT Info”) jako zielony ✓ albo czerwony ✗.
    - Kilka trafień: pokazuje listę.
-   - Brak trafień: proponuje **dodanie nowego sprzętu** z tym numerem (typ, nazwa, nr inwentarzowy, lokalizacja; trafia do bieżącej jednostki, a po dodaniu otwiera się jego karta). Niżej można też zapisać numer do istniejącego sprzętu (jako S/N albo nr inwentarzowy). Istniejący numer nadpisze tylko po zaznaczeniu „Nadpisz”. Zmiana trafia do historii sprzętu.
+   - Brak trafień: proponuje **dodanie nowego sprzętu** z tym numerem (typ, nazwa, nr inwentarzowy, lokalizacja; trafia do bieżącej jednostki). Po dodaniu skaner od razu pokazuje nowy sprzęt z polami LADP/BYOD, sprawdzaniem gwarancji ASUS i przyciskami „Ustaw …: Tak”, tak samo jak przy sprzęcie, który już był w bazie. Niżej można też zapisać numer do istniejącego sprzętu (jako S/N albo nr inwentarzowy). Istniejący numer nadpisze tylko po zaznaczeniu „Nadpisz”. Zmiana trafia do historii sprzętu.
 
 **LADP z gwarancji ASUS:** przy znalezionym sprzęcie (producent ASUS albo nieustawiony) jest przycisk **„Sprawdź gwarancję na stronie ASUS”**. Otwiera stronę [ASUS Warranty Status Inquiry](https://www.asus.com/support/warranty-status-inquiry/) i kopiuje numer seryjny do schowka. Wklejasz go, zaznaczasz zgodę i patrzysz na wiersz „Accidental Damage Protection”. Na telefonie przytrzymaj pole numeru na stronie ASUS i wybierz „Wklej” (strona ASUS nie pozwala wpisać numeru za Ciebie). Potem wracasz i jednym przyciskiem ustawiasz **LADP: Tak/Nie** (to samo dla innych pól Tak/Nie). Gdy sprzęt nie ma LADP, pod spodem pojawia się ostrzeżenie, że przy naprawie potrzebny jest laptop zastępczy. Przy zeskanowanym numerze jest przycisk „Kopiuj”. Zmiana zapisuje się w polu wtyczki Fields, a wtyczka Device Timeline od razu odnotowuje, kto ją zrobił. ASUS nie udostępnia publicznego API, więc samego sprawdzenia nie da się zautomatyzować.
 
@@ -33,7 +33,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
 
 ## Instalacja
 
-1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.10.1.zip`).
+1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.10.2.zip`).
 2. W GLPI: **Konfiguracja > Wtyczki**, przy „Serial Scanner” kliknij **Zainstaluj**, potem **Włącz**.
 3. Wtyczka nie tworzy tabel w bazie, więc deinstalacja niczego nie zostawia.
 
