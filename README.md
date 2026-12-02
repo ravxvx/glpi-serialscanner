@@ -20,7 +20,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
    - Kilka trafień: pokazuje listę.
    - Brak trafień: proponuje **dodanie nowego sprzętu** z tym numerem (typ, nazwa, nr inwentarzowy, lokalizacja; trafia do bieżącej jednostki, a po dodaniu otwiera się jego karta). Niżej można też zapisać numer do istniejącego sprzętu (jako S/N albo nr inwentarzowy). Istniejący numer nadpisze tylko po zaznaczeniu „Nadpisz”. Zmiana trafia do historii sprzętu.
 
-**LADP z gwarancji ASUS:** przy znalezionym sprzęcie (producent ASUS albo nieustawiony) jest przycisk **„Sprawdź gwarancję na stronie ASUS”**. Otwiera stronę [ASUS Warranty Status Inquiry](https://www.asus.com/support/warranty-status-inquiry/) i kopiuje numer seryjny do schowka. Wklejasz go, zaznaczasz zgodę i patrzysz na wiersz „Accidental Damage Protection”. Potem wracasz i jednym przyciskiem ustawiasz **LADP: Tak/Nie** (to samo dla innych pól Tak/Nie). Zmiana zapisuje się w polu wtyczki Fields, a wtyczka Device Timeline od razu odnotowuje, kto ją zrobił. ASUS nie udostępnia publicznego API, więc samego sprawdzenia nie da się zautomatyzować.
+**LADP z gwarancji ASUS:** przy znalezionym sprzęcie (producent ASUS albo nieustawiony) jest przycisk **„Sprawdź gwarancję na stronie ASUS”**. Otwiera stronę [ASUS Warranty Status Inquiry](https://www.asus.com/support/warranty-status-inquiry/) i kopiuje numer seryjny do schowka. Wklejasz go, zaznaczasz zgodę i patrzysz na wiersz „Accidental Damage Protection”. Na telefonie przytrzymaj pole numeru na stronie ASUS i wybierz „Wklej” (strona ASUS nie pozwala wpisać numeru za Ciebie). Potem wracasz i jednym przyciskiem ustawiasz **LADP: Tak/Nie** (to samo dla innych pól Tak/Nie). Zmiana zapisuje się w polu wtyczki Fields, a wtyczka Device Timeline od razu odnotowuje, kto ją zrobił. ASUS nie udostępnia publicznego API, więc samego sprawdzenia nie da się zautomatyzować.
 
 **Kody QR producentów (GS1):** gdy QR zawiera link w standardzie GS1 (np. `https://dpp.asus.com/01/<GTIN>/21/<numer>`) albo ciąg `(01)...(21)...`, wtyczka bierze z niego numer seryjny (pole 21), a nie cały link. Uwaga: ASUS w tym miejscu podaje zakodowany identyfikator, a nie numer z naklejki. Wtedy skanuj kod kreskowy obok napisu „S/N”. Prefiksy typu `S/N:` i `Serial No.` są obcinane.
 
@@ -33,7 +33,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
 
 ## Instalacja
 
-1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.9.0.zip`).
+1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.9.1.zip`).
 2. W GLPI: **Konfiguracja > Wtyczki**, przy „Serial Scanner” kliknij **Zainstaluj**, potem **Włącz**.
 3. Wtyczka nie tworzy tabel w bazie, więc deinstalacja niczego nie zostawia.
 

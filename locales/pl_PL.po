@@ -154,8 +154,8 @@ msgstr "Otwórz kartę sprzętu"
 msgid "Check warranty on the ASUS website"
 msgstr "Sprawdź gwarancję na stronie ASUS"
 
-msgid "Serial number copied. Paste it on the ASUS page, tick the consent box and look for \"Accidental Damage Protection\"."
-msgstr "Numer seryjny skopiowany. Wklej go na stronie ASUS, zaznacz zgodę i sprawdź wiersz „Accidental Damage Protection”."
+msgid "Serial number copied. On the ASUS page press and hold the serial field and choose Paste, tick the consent box and look for \"Accidental Damage Protection\"."
+msgstr "Numer seryjny skopiowany. Na stronie ASUS przytrzymaj pole numeru i wybierz „Wklej”, zaznacz zgodę i sprawdź wiersz „Accidental Damage Protection”."
 
 msgid "Copy the serial number by hand: %s"
 msgstr "Skopiuj numer seryjny ręcznie: %s"

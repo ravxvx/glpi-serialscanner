@@ -232,6 +232,19 @@ class Scanner extends CommonGLPI
         }
     }
 
+    /**
+     * Link to the asset. For computers it opens the Device Timeline tab when that plugin is active.
+     */
+    public static function assetUrl(string $itemtype, int $id): string
+    {
+        $url = $itemtype::getFormURLWithID($id);
+        $tl  = 'GlpiPlugin\\Devicetimeline\\Timeline';
+        if ($itemtype === 'Computer' && class_exists($tl) && \Plugin::isPluginActive('devicetimeline')) {
+            $url .= '&forcetab=' . rawurlencode($tl . '$1');
+        }
+        return $url;
+    }
+
     public static function normalizeCode(string $code): string
     {
         // Strip control characters some scanners append, and surrounding spaces.
@@ -411,7 +424,7 @@ class Scanner extends CommonGLPI
                     'otherserial' => $row['otherserial'],
                     'matched'     => strcasecmp((string) $row['serial'], $code) === 0 ? 'serial' : 'otherserial',
                     'entity'      => \Dropdown::getDropdownName('glpi_entities', $row['entities_id']),
-                    'url'         => $type::getFormURLWithID($row['id']),
+                    'url'         => self::assetUrl($type, (int) $row['id']),
                     'flags'       => self::fieldFlags($type, (int) $row['id']),
                     'manufacturer' => \Dropdown::getDropdownName('glpi_manufacturers', (int) ($row['manufacturers_id'] ?? 0)),
                     'canupdate'   => $item->can($row['id'], UPDATE),

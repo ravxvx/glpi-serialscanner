@@ -433,17 +433,28 @@
             if (asusBtn) {
                 asusBtn.addEventListener('click', function () {
                     var msg = extra.querySelector('.ss-asus-msg');
-                    var show = function (ok) {
-                        msg.textContent = ok ? t.asuscopied : (t.asuscopyfail || '%s').replace('%s', sn);
-                        msg.classList.remove('d-none');
-                    };
-                    // Open the tab first (inside the click), then copy.
-                    window.open(cfg.asusUrl, '_blank', 'noopener');
+                    // Copy BEFORE opening the new tab: once the ASUS tab has focus, this page may no
+                    // longer write to the clipboard (that is why 1.9.0 did not copy on phones).
+                    var ok = false;
+                    try {
+                        var ta = document.createElement('textarea');
+                        ta.value = sn;
+                        ta.setAttribute('readonly', '');
+                        ta.style.position = 'fixed';
+                        ta.style.top = '-1000px';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        ta.setSelectionRange(0, sn.length);
+                        ok = document.execCommand('copy');
+                        document.body.removeChild(ta);
+                    } catch (e) { ok = false; }
                     if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(sn).then(function () { show(true); }, function () { show(false); });
-                    } else {
-                        show(false);
+                        try { navigator.clipboard.writeText(sn).catch(function () {}); ok = true; } catch (e) {}
                     }
+                    msg.innerHTML = esc(ok ? t.asuscopied : (t.asuscopyfail || '%s').replace('%s', '')) +
+                        '<div class="ss-asus-sn mt-2">' + esc(sn) + '</div>';
+                    msg.classList.remove('d-none');
+                    window.open(cfg.asusUrl, '_blank', 'noopener');
                 });
             }
             extra.querySelectorAll('.ss-setflag').forEach(function (b) {
