@@ -21,3 +21,8 @@
 }
 .ss-cam-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 8px; }
 .ss-tool { min-width: 44px; min-height: 44px; font-weight: 600; opacity: .9; }
+.ss-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ss-flag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: .95rem; }
+.ss-flag-yes { background: #d3f4dc; color: #1b7a34; }
+.ss-flag-no { background: #fbdcdc; color: #b42318; }
+.ss-flag-unset { background: #eef0f3; color: #667382; }

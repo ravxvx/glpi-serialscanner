@@ -332,7 +332,42 @@
         if (cfg.targetMode) { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
 
+    /** Yes/No fields (e.g. LADP) as coloured badges: green tick, red cross, grey when empty. */
+    function flagsHtml(flags) {
+        if (!flags || !flags.length) { return ''; }
+        return '<div class="ss-flags">' + flags.map(function (f) {
+            var cls = f.value === true ? 'ss-flag-yes' : (f.value === false ? 'ss-flag-no' : 'ss-flag-unset');
+            var icon = f.value === true ? 'ti-circle-check' : (f.value === false ? 'ti-circle-x' : 'ti-help-circle');
+            var word = f.value === true ? t.yes : (f.value === false ? t.no : '-');
+            return '<span class="ss-flag ' + cls + '"><i class="ti ' + icon + '"></i>' + esc(f.label) + ': ' + esc(word) + '</span>';
+        }).join('') + '</div>';
+    }
+
+    var openTimer = null;
+    function openSoon(url) {
+        var secs = 2;
+        var bar = document.createElement('div');
+        bar.className = 'd-flex align-items-center gap-2 mt-2 ss-opening';
+        bar.innerHTML = '<span class="text-muted flex-fill"></span>' +
+            '<button type="button" class="btn btn-sm btn-outline-secondary">' + esc(t.stay) + '</button>' +
+            '<a class="btn btn-sm btn-primary" href="' + esc(url) + '">' + esc(t.open) + '</a>';
+        $('ss-results').appendChild(bar);
+        var label = bar.querySelector('span');
+        var tickOpen = function () {
+            label.textContent = (t.opening || '%d').replace('%d', secs);
+            if (secs <= 0) { window.location.href = url; return; }
+            secs--;
+            openTimer = setTimeout(tickOpen, 1000);
+        };
+        bar.querySelector('button').addEventListener('click', function () {
+            clearTimeout(openTimer);
+            bar.remove();
+        });
+        tickOpen();
+    }
+
     function renderResults(code, results, data) {
+        clearTimeout(openTimer);
         data = data || {};
         var box = $('ss-results');
         var html = '<div class="ss-code">' + esc(code) + '</div>';
@@ -382,6 +417,7 @@
                 '<div class="small text-muted">' + esc(r.typename) + (r.entity ? ' · ' + esc(r.entity) : '') + '</div>' +
                 '<div class="small">' + esc(t.serial) + ': ' + esc(r.serial || '-') +
                 ' · ' + esc(t.otherserial) + ': ' + esc(r.otherserial || '-') + '</div>' +
+                flagsHtml(r.flags) +
                 '</div><i class="ti ti-chevron-right"></i></div></a>';
         });
         html += '</div>';
@@ -392,8 +428,8 @@
         prefillCreate(code, false);
 
         if (results.length === 1 && cfg.autoOpen) {
-            // Single exact match: jump straight to the asset.
-            window.location.href = results[0].url;
+            // Single match: show it (with LADP etc.) for a moment, then open the asset.
+            openSoon(results[0].url);
         }
     }
 

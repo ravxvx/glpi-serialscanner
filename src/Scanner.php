@@ -193,6 +193,78 @@ class Scanner extends CommonGLPI
         ];
     }
 
+    /** @var array<string, array<int, array{table: string, fields: array}>> Fields-plugin yes/no fields per itemtype */
+    private static array $flagDefs = [];
+
+    /**
+     * Yes/No fields that the "Fields" plugin adds to this asset type (e.g. LADP, BYOD in "IT Info"),
+     * with this asset's values. Empty when the Fields plugin is not installed.
+     *
+     * @return array<int, array{label: string, value: bool}>
+     */
+    public static function fieldFlags(string $itemtype, int $id): array
+    {
+        /** @var DBmysql $DB */
+        global $DB;
+
+        try {
+            if (!isset(self::$flagDefs[$itemtype])) {
+                self::$flagDefs[$itemtype] = [];
+                if (
+                    !$DB->tableExists('glpi_plugin_fields_containers')
+                    || !$DB->tableExists('glpi_plugin_fields_fields')
+                    || !\Plugin::isPluginActive('fields')
+                ) {
+                    return [];
+                }
+                foreach ($DB->request(['FROM' => 'glpi_plugin_fields_containers', 'WHERE' => ['is_active' => 1]]) as $ct) {
+                    $types = json_decode((string) ($ct['itemtypes'] ?? ''), true);
+                    if (!is_array($types) || !in_array($itemtype, $types, true)) {
+                        continue;
+                    }
+                    $table = 'glpi_plugin_fields_' . strtolower($itemtype) . strtolower((string) $ct['name']) . 's';
+                    if (!$DB->tableExists($table)) {
+                        continue;
+                    }
+                    $fields = [];
+                    foreach ($DB->request([
+                        'FROM'  => 'glpi_plugin_fields_fields',
+                        'WHERE' => ['plugin_fields_containers_id' => (int) $ct['id'], 'is_active' => 1, 'type' => 'yesno'],
+                        'ORDER' => 'ranking',
+                    ]) as $fd) {
+                        if ($DB->fieldExists($table, (string) $fd['name'])) {
+                            $fields[] = [
+                                'name'  => (string) $fd['name'],
+                                'label' => (string) (($fd['label'] ?? '') !== '' ? $fd['label'] : $fd['name']),
+                            ];
+                        }
+                    }
+                    if ($fields !== []) {
+                        self::$flagDefs[$itemtype][] = ['table' => $table, 'fields' => $fields];
+                    }
+                }
+            }
+
+            $flags = [];
+            foreach (self::$flagDefs[$itemtype] as $def) {
+                $row = [];
+                foreach ($DB->request(['FROM' => $def['table'], 'WHERE' => ['items_id' => $id], 'LIMIT' => 1]) as $r) {
+                    $row = $r;
+                }
+                foreach ($def['fields'] as $f) {
+                    // Same as the Fields plugin form: no value saved yet means "No".
+                    $flags[] = [
+                        'label' => $f['label'],
+                        'value' => (int) ($row[$f['name']] ?? 0) === 1,
+                    ];
+                }
+            }
+            return $flags;
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
     public static function normalizeCode(string $code): string
     {
         // Strip control characters some scanners append, and surrounding spaces.
@@ -373,6 +445,7 @@ class Scanner extends CommonGLPI
                     'matched'     => strcasecmp((string) $row['serial'], $code) === 0 ? 'serial' : 'otherserial',
                     'entity'      => \Dropdown::getDropdownName('glpi_entities', $row['entities_id']),
                     'url'         => $type::getFormURLWithID($row['id']),
+                    'flags'       => self::fieldFlags($type, (int) $row['id']),
                 ];
             }
         }
