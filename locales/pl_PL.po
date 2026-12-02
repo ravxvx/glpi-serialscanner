@@ -75,3 +75,9 @@ msgstr "Ten sprzęt ma już numer „%s”. Zaznacz „Nadpisz”, aby go zastą
 
 msgid "You are not allowed to update this item."
 msgstr "Nie masz uprawnień do edycji tego sprzętu."
+
+msgid "S/N scanner"
+msgstr "Skaner S/N"
+
+msgid "Scan serial number"
+msgstr "Zeskanuj numer seryjny"

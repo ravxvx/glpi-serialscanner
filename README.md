@@ -11,7 +11,9 @@ Skanowanie numerów seryjnych telefonem, prosto w GLPI. Bez aplikacji i bez toke
    - Kilka trafień: pokazuje listę.
    - Brak trafień: proponuje zapisanie numeru do wybranego sprzętu (jako S/N albo nr inwentarzowy). Istniejący numer nadpisze tylko po zaznaczeniu „Nadpisz”. Zmiana trafia do historii sprzętu.
 
-Link z wybranym sprzętem: `.../plugins/serialscanner/front/scan.php?itemtype=Computer&id=12` otwiera skaner od razu w trybie zapisu numeru do tego komputera.
+**Najpierw sprzęt:** na karcie komputera, monitora itd. jest zakładka **Skaner S/N** z przyciskiem „Zeskanuj numer seryjny”. Otwiera skaner już ustawiony na ten sprzęt; po zeskanowaniu zapisujesz numer jednym kliknięciem. Zakładkę widzi tylko ktoś, kto może edytować dany sprzęt.
+
+To samo ręcznym linkiem: `.../plugins/serialscanner/front/scan.php?itemtype=Computer&id=12` otwiera skaner od razu w trybie zapisu numeru do tego komputera.
 
 ## Wymagania
 
@@ -20,7 +22,7 @@ Link z wybranym sprzętem: `.../plugins/serialscanner/front/scan.php?itemtype=Co
 
 ## Instalacja
 
-1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.0.0.zip`).
+1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.1.0.zip`).
 2. W GLPI: **Konfiguracja > Wtyczki**, przy „Serial Scanner” kliknij **Zainstaluj**, potem **Włącz**.
 3. Wtyczka nie tworzy tabel w bazie, więc deinstalacja niczego nie zostawia.
 

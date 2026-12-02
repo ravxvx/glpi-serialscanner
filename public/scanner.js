@@ -94,7 +94,9 @@
         var input = $('ss-assign-code');
         if (!card || !input) { return; }
         input.value = code;
-        card.classList.toggle('d-none', !show);
+        // With a preselected asset the save form is the point of the page: always show it.
+        card.classList.toggle('d-none', !(show || cfg.targetMode));
+        if (cfg.targetMode) { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
 
     function renderResults(code, results) {
@@ -169,6 +171,7 @@
         // When a target asset is preselected, never auto-redirect: the user came to save a number.
         if (document.querySelector('.ss-target')) {
             cfg.autoOpen = false;
+            cfg.targetMode = true;
             var card = $('ss-assign-card');
             if (card) { card.classList.remove('d-none'); }
         }
