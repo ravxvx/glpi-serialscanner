@@ -103,7 +103,7 @@ class Scanner extends CommonGLPI
     /**
      * Create a new asset with the scanned serial number, in the user's current entity.
      *
-     * @return array{ok: bool, message: string, url?: string}
+     * @return array{ok: bool, message: string, url?: string, id?: int}
      */
     public static function create(string $itemtype, string $name, string $serial, string $otherserial, int $locations_id): array
     {
@@ -151,6 +151,7 @@ class Scanner extends CommonGLPI
             'ok'      => true,
             'message' => sprintf(__('%1$s created with serial number %2$s.', 'serialscanner'), $itemtype::getTypeName(1), $serial),
             'url'     => $itemtype::getFormURLWithID($id),
+            'id'      => (int) $id,
         ];
     }
 

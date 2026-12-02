@@ -45,6 +45,19 @@ if (isset($_POST['create'])) {
         (string) ($_POST['otherserial'] ?? ''),
         (int) ($_POST['locations_id'] ?? 0)
     );
+    // Yes/No fields ticked in the form (e.g. LADP after checking the ASUS warranty).
+    if ($result['ok'] && !empty($result['id'])) {
+        $itemtype = (string) ($_POST['itemtype'] ?? '');
+        $ticked   = $_POST['flags'][$itemtype] ?? [];
+        if (is_array($ticked)) {
+            foreach (array_keys($ticked) as $field) {
+                $flag = Scanner::setFlag($itemtype, (int) $result['id'], (string) $field, true);
+                if (!$flag['ok']) {
+                    Session::addMessageAfterRedirect(htmlspecialchars($flag['message']), false, ERROR);
+                }
+            }
+        }
+    }
     Session::addMessageAfterRedirect(
         htmlspecialchars($result['message']),
         false,
@@ -196,7 +209,7 @@ $config = [
         </div>
         <div class="mb-3">
           <label class="form-label"><?php echo htmlspecialchars(__('Type')); ?></label>
-          <select name="itemtype" class="form-select">
+          <select name="itemtype" class="form-select" id="ss-create-type">
             <?php foreach ($creatable as $type) : ?>
               <option value="<?php echo htmlspecialchars($type); ?>"><?php echo htmlspecialchars($type::getTypeName(1)); ?></option>
             <?php endforeach; ?>
@@ -211,6 +224,28 @@ $config = [
           <label class="form-label"><?php echo htmlspecialchars(__('Inventory number')); ?></label>
           <input type="text" name="otherserial" class="form-control" autocomplete="off">
         </div>
+        <button type="button" class="btn btn-primary btn-lg w-100 mb-2 ss-asus" id="ss-create-asus">
+          <i class="ti ti-shield-check me-2"></i><?php echo htmlspecialchars(__('Check warranty on the ASUS website', 'serialscanner')); ?>
+        </button>
+        <div class="alert alert-info py-2 mb-3 d-none ss-asus-msg" id="ss-create-asus-msg"></div>
+        <?php foreach ($creatable as $type) :
+            $type_flags = Scanner::fieldFlags($type, 0);
+            if ($type_flags === []) {
+                continue;
+            } ?>
+          <div class="mb-3 ss-create-flags d-none" data-ss-flagtype="<?php echo htmlspecialchars($type); ?>">
+            <label class="form-label"><?php echo htmlspecialchars(__('Update after checking:', 'serialscanner')); ?></label>
+            <?php foreach ($type_flags as $f) :
+                $fid = 'ss-cf-' . htmlspecialchars($type . '-' . $f['name']); ?>
+              <div class="form-check form-switch ss-create-flag">
+                <input class="form-check-input" type="checkbox" value="1"
+                       name="flags[<?php echo htmlspecialchars($type); ?>][<?php echo htmlspecialchars($f['name']); ?>]"
+                       id="<?php echo $fid; ?>">
+                <label class="form-check-label" for="<?php echo $fid; ?>"><?php echo htmlspecialchars(sprintf(__('Set %1$s: %2$s', 'serialscanner'), $f['label'], __('Yes'))); ?></label>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endforeach; ?>
         <div class="mb-3 ss-picker">
           <label class="form-label"><?php echo htmlspecialchars(__('Location')); ?></label>
           <?php Location::dropdown(['name' => 'locations_id', 'entity' => Session::getActiveEntity()]); ?>
