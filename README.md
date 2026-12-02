@@ -13,7 +13,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
 ## Co robi
 
 1. Otwierasz **Narzędzia > Skaner numerów seryjnych** w przeglądarce telefonu i włączasz aparat.
-2. Domyślnie skaner czyta tylko **kody kreskowe** (tryb „Kod kreskowy (S/N)”), żeby kod QR obok nie przeszkadzał. Przełącznik „Wszystkie kody” włącza też QR i Data Matrix. Skanujesz kod kreskowy lub QR (Code 128, Code 39, EAN, UPC, ITF, Data Matrix, QR, PDF417). Numer można też wpisać ręcznie.
+2. Domyślnie skaner czyta tylko **kody kreskowe** (tryb „Kod kreskowy (S/N)”), żeby kod QR obok nie przeszkadzał. Przełącznik „Wszystkie kody” włącza też QR i Data Matrix. Skaner przeszukuje cały obraz (także lekko przechylony), więc nie trzeba dokładnie celować; na Androidzie używa też wbudowanego czytnika kodów telefonu. Są przyciski przybliżenia i latarki (jeśli telefon je obsługuje), a dotknięcie obrazu wyostrza. Skanujesz kod kreskowy lub QR (Code 128, Code 39, EAN, UPC, ITF, Data Matrix, QR, PDF417). Numer można też wpisać ręcznie.
 3. Wtyczka szuka sprzętu po **numerze seryjnym i numerze inwentarzowym** w: komputerach, monitorach, telefonach, drukarkach, urządzeniach sieciowych i peryferiach, tylko w Twoich jednostkach.
    - Jedno trafienie: od razu otwiera kartę sprzętu.
    - Kilka trafień: pokazuje listę.
@@ -32,7 +32,7 @@ To samo ręcznym linkiem: `.../plugins/serialscanner/front/scan.php?itemtype=Com
 
 ## Instalacja
 
-1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.4.0.zip`).
+1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.5.0.zip`).
 2. W GLPI: **Konfiguracja > Wtyczki**, przy „Serial Scanner” kliknij **Zainstaluj**, potem **Włącz**.
 3. Wtyczka nie tworzy tabel w bazie, więc deinstalacja niczego nie zostawia.
 

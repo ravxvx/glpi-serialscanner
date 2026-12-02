@@ -130,8 +130,8 @@ msgstr "Albo zapisz numer do istniejącego sprzętu"
 msgid "Scan the barcode next to \"S/N\""
 msgstr "Zeskanuj kod kreskowy przy „S/N”"
 
-msgid "Barcodes only: point at the long barcode next to \"S/N\". QR codes are ignored."
-msgstr "Tylko kody kreskowe: celuj w długi kod kreskowy przy „S/N”. Kody QR są pomijane."
+msgid "Barcodes only: point at the barcode next to \"S/N\", it does not need to be exact. QR codes are ignored. Tap the picture to focus."
+msgstr "Tylko kody kreskowe: skieruj aparat na kod przy „S/N”, nie musi być idealnie w środku. Kody QR są pomijane. Dotknij obrazu, żeby wyostrzyć."
 
 msgid "All codes: barcodes, QR and Data Matrix."
 msgstr "Wszystkie kody: kreskowe, QR i Data Matrix."
@@ -141,3 +141,9 @@ msgstr "Kod kreskowy (S/N)"
 
 msgid "All codes"
 msgstr "Wszystkie kody"
+
+msgid "Zoom"
+msgstr "Przybliżenie"
+
+msgid "Light"
+msgstr "Latarka"

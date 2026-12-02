@@ -36,16 +36,22 @@
     }
 
     /* ------------------------------------------------------------ camera + decoding
-     * Decoder: ZXing C++ compiled to WebAssembly (zxing-wasm). It reads dense
-     * Code 128 serial barcodes from phone cameras much better than the older
-     * JavaScript port. Falls back to the browser's own BarcodeDetector.
+     * Two decoders, used together when both exist:
+     *  - the phone's own BarcodeDetector (Android: fast, works on the whole frame)
+     *  - ZXing C++ in WebAssembly (zxing-wasm), which also reads dense Code 128 labels.
+     * Each frame alternates between the whole picture and a full-resolution
+     * band through the middle, so the code does not have to be aimed exactly.
      */
     var stream = null;
+    var track = null;
     var video = null;
     var loopTimer = null;
-    var decoding = false;
-    var decoderPromise = null;
+    var frameNo = 0;
+    var zxingPromise = null;
     var nativeDetectors = {};
+    var zoomLevels = [];
+    var zoomIdx = 0;
+    var torchOn = false;
     var canvas = document.createElement('canvas');
     var ctx = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -58,34 +64,23 @@
         all: ['qr_code', 'data_matrix', 'pdf417', 'aztec', 'code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf', 'codabar']
     };
 
-    function zxingDecode() {
-        var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        return window.ZXingWASM.readBarcodes(img, {
-            formats: FORMATS[mode], tryHarder: true, maxNumberOfSymbols: 1
-        }).then(function (r) {
-            var hit = r.filter(function (x) { return x.isValid && x.text; })[0];
-            return hit ? hit.text : null;
-        });
-    }
-
-    function nativeDecode() {
+    /** The phone's BarcodeDetector for the current mode, or null. */
+    function nativeDetector() {
+        if (!('BarcodeDetector' in window)) { return Promise.resolve(null); }
         if (!nativeDetectors[mode]) {
-            nativeDetectors[mode] = window.BarcodeDetector.getSupportedFormats().then(function (sup) {
-                return new window.BarcodeDetector({ formats: NATIVE[mode].filter(function (f) { return sup.indexOf(f) >= 0; }) });
-            });
+            nativeDetectors[mode] = Promise.resolve(window.BarcodeDetector.getSupportedFormats()).then(function (sup) {
+                var f = NATIVE[mode].filter(function (x) { return sup.indexOf(x) >= 0; });
+                return f.length ? new window.BarcodeDetector({ formats: f }) : null;
+            }).catch(function () { return null; });
         }
-        return nativeDetectors[mode].then(function (d) { return d.detect(canvas); }).then(function (r) {
-            return r.length ? r[0].rawValue : null;
-        });
+        return nativeDetectors[mode];
     }
 
-    function getDecoder() {
-        if (decoderPromise) { return decoderPromise; }
-        decoderPromise = new Promise(function (resolve, reject) {
-            function fallback() {
-                if ('BarcodeDetector' in window) { resolve(nativeDecode); } else { reject(new Error('nodecoder')); }
-            }
-            if (!window.ZXingWASM) { fallback(); return; }
+    /** Resolves true when zxing-wasm is ready, false when it cannot load (e.g. blocked). */
+    function zxingReady() {
+        if (zxingPromise) { return zxingPromise; }
+        zxingPromise = new Promise(function (resolve) {
+            if (!window.ZXingWASM) { resolve(false); return; }
             try {
                 Promise.resolve(window.ZXingWASM.prepareZXingModule({
                     overrides: {
@@ -94,48 +89,143 @@
                         }
                     },
                     fireImmediately: true
-                })).then(function () { resolve(zxingDecode); }, fallback);
+                })).then(function () { resolve(true); }, function () { resolve(false); });
             } catch (e) {
-                fallback();
+                resolve(false);
             }
         });
-        decoderPromise.catch(function () { decoderPromise = null; });
-        return decoderPromise;
+        return zxingPromise;
     }
 
-    /** Scan area in video pixels: a wide low strip for barcodes, a larger box otherwise. */
-    function scanBox() {
+    /**
+     * Copy part of the video into the canvas. Regions take turns:
+     * 0 = whole frame (scaled down), 1 = upper half, 2 = lower half (both at full resolution),
+     * 3 / 4 = whole frame turned by -8 / +8 degrees, for a phone held at a slight angle.
+     */
+    function grab(region) {
         var vw = video.videoWidth, vh = video.videoHeight;
-        var bw = Math.round(vw * 0.94);
-        var bh = mode === 'barcode' ? Math.min(Math.round(vh * 0.5), Math.round(bw * 0.3)) : Math.min(Math.round(vh * 0.85), Math.round(bw * 0.8));
-        return { x: Math.round((vw - bw) / 2), y: Math.round((vh - bh) / 2), w: bw, h: bh, vw: vw, vh: vh };
+        var y = 0, h = vh, scale;
+        if (region >= 3) {
+            scale = Math.min(1, 1280 / vw);
+            canvas.width = Math.round(vw * scale);
+            canvas.height = Math.round(vh * scale);
+            ctx.save();
+            ctx.fillStyle = '#808080';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate((region === 3 ? -8 : 8) * Math.PI / 180);
+            ctx.drawImage(video, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+            ctx.restore();
+            return;
+        }
+        if (region === 0) {
+            scale = Math.min(1, 1280 / vw);
+        } else {
+            h = Math.round(vh * 0.55);
+            y = region === 1 ? 0 : vh - h;
+            scale = Math.min(1, 1920 / vw);
+        }
+        canvas.width = Math.round(vw * scale);
+        canvas.height = Math.round(h * scale);
+        ctx.drawImage(video, 0, y, vw, h, 0, 0, canvas.width, canvas.height);
+    }
+
+    function zxingRead(tryHarder) {
+        var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        return window.ZXingWASM.readBarcodes(img, {
+            formats: FORMATS[mode], tryHarder: tryHarder, tryRotate: true, maxNumberOfSymbols: 1
+        }).then(function (r) {
+            var hit = r.filter(function (x) { return x.isValid && x.text; })[0];
+            return hit ? hit.text : null;
+        });
+    }
+
+    function decodeFrame(native, zx) {
+        var n = frameNo++;
+        // 1. Phone detector on the live frame: cheap, so every time.
+        var p = native
+            ? native.detect(video).then(function (r) { return r.length ? r[0].rawValue : null; }, function () { return null; })
+            : Promise.resolve(null);
+        return p.then(function (text) {
+            if (text || !zx) { return text; }
+            // 2. zxing: with a native detector only every 2nd frame, to keep the camera smooth.
+            if (native && n % 2) { return null; }
+            grab((native ? n >> 1 : n) % 5);
+            return zxingRead(true);
+        });
+    }
+
+    function loop(native, zx) {
+        if (!running) { return; }
+        if (busy || !video || !video.videoWidth) {
+            loopTimer = setTimeout(function () { loop(native, zx); }, 100);
+            return;
+        }
+        decodeFrame(native, zx).then(function (text) {
+            if (text && running) { onScan(text); return; }
+            loopTimer = setTimeout(function () { loop(native, zx); }, 10);
+        }, function () {
+            loopTimer = setTimeout(function () { loop(native, zx); }, 100);
+        });
     }
 
     function drawBox() {
         var el = $('ss-box');
-        if (!el || !video || !video.videoWidth) { return; }
-        var b = scanBox();
-        el.style.left = (b.x / b.vw * 100) + '%';
-        el.style.top = (b.y / b.vh * 100) + '%';
-        el.style.width = (b.w / b.vw * 100) + '%';
-        el.style.height = (b.h / b.vh * 100) + '%';
+        if (!el) { return; }
+        // Only a guide: the whole picture is searched.
+        var h = mode === 'barcode' ? 40 : 70;
+        el.style.left = '3%';
+        el.style.width = '94%';
+        el.style.top = ((100 - h) / 2) + '%';
+        el.style.height = h + '%';
     }
 
-    function tick(decode) {
-        if (!running) { return; }
-        if (!busy && !decoding && video.videoWidth) {
-            var b = scanBox();
-            var scale = Math.min(1, 1600 / b.w);
-            canvas.width = Math.round(b.w * scale);
-            canvas.height = Math.round(b.h * scale);
-            ctx.drawImage(video, b.x, b.y, b.w, b.h, 0, 0, canvas.width, canvas.height);
-            decoding = true;
-            decode().then(function (text) {
-                decoding = false;
-                if (text && running) { onScan(text); }
-            }, function () { decoding = false; });
+    /* ---- camera controls: continuous focus, zoom, torch (when the phone supports them) */
+    function setupControls() {
+        var caps = {};
+        try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) {}
+        var adv = [];
+        if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) { adv.push({ focusMode: 'continuous' }); }
+        if (caps.exposureMode && caps.exposureMode.indexOf('continuous') >= 0) { adv.push({ exposureMode: 'continuous' }); }
+        if (adv.length) { track.applyConstraints({ advanced: adv }).catch(function () {}); }
+
+        var bar = $('ss-cam-tools');
+        if (!bar) { return; }
+        bar.innerHTML = '';
+        zoomLevels = [];
+        if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+            [1, 1.5, 2, 3].forEach(function (z) {
+                if (z >= caps.zoom.min && z <= caps.zoom.max) { zoomLevels.push(z); }
+            });
+            if (zoomLevels.length > 1) {
+                zoomIdx = 0;
+                var zb = document.createElement('button');
+                zb.type = 'button';
+                zb.className = 'btn btn-sm btn-light ss-tool';
+                zb.textContent = zoomLevels[0] + '×';
+                zb.title = t.zoom;
+                zb.addEventListener('click', function () {
+                    zoomIdx = (zoomIdx + 1) % zoomLevels.length;
+                    track.applyConstraints({ advanced: [{ zoom: zoomLevels[zoomIdx] }] }).catch(function () {});
+                    zb.textContent = zoomLevels[zoomIdx] + '×';
+                });
+                bar.appendChild(zb);
+            }
         }
-        loopTimer = setTimeout(function () { tick(decode); }, 120);
+        if (caps.torch) {
+            var tb = document.createElement('button');
+            tb.type = 'button';
+            tb.className = 'btn btn-sm btn-light ss-tool';
+            tb.innerHTML = '<i class="ti ti-bulb"></i>';
+            tb.title = t.torch;
+            tb.addEventListener('click', function () {
+                torchOn = !torchOn;
+                track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function () {});
+                tb.classList.toggle('btn-warning', torchOn);
+                tb.classList.toggle('btn-light', !torchOn);
+            });
+            bar.appendChild(tb);
+        }
     }
 
     function startCamera() {
@@ -148,25 +238,36 @@
             return;
         }
         showCameraMsg('');
+        frameNo = 0;
+        torchOn = false;
         navigator.mediaDevices.getUserMedia({
             audio: false,
-            // Higher resolution helps with long, thin serial barcodes.
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+            // Full HD: thin serial barcodes need the pixels.
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }
         }).then(function (s) {
             stream = s;
+            track = s.getVideoTracks()[0];
             var box = $('ss-reader');
-            box.innerHTML = '<video playsinline muted autoplay></video><div id="ss-box" class="ss-box"></div>';
+            box.innerHTML = '<video playsinline muted autoplay></video><div id="ss-box" class="ss-box"></div><div id="ss-cam-tools" class="ss-cam-tools"></div>';
             video = box.querySelector('video');
             video.srcObject = s;
-            video.addEventListener('loadedmetadata', drawBox);
+            // Tapping the picture asks the camera to focus again.
+            video.addEventListener('click', function () {
+                track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] })
+                    .then(function () { return track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); })
+                    .catch(function () {});
+            });
             return video.play();
         }).then(function () {
             running = true;
             setToggle(true);
             drawBox();
-            return getDecoder();
-        }).then(function (decode) {
-            tick(decode);
+            setupControls();
+            return Promise.all([nativeDetector(), zxingReady()]);
+        }).then(function (d) {
+            var native = d[0], zx = d[1];
+            if (!native && !zx) { throw new Error('nodecoder'); }
+            loop(native, zx);
         }).catch(function (err) {
             var noDecoder = err && err.message === 'nodecoder';
             stopCamera();
@@ -196,6 +297,7 @@
             stream = null;
         }
         video = null;
+        track = null;
         var box = $('ss-reader');
         if (box) { box.innerHTML = ''; }
         setToggle(false);

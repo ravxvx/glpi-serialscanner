@@ -13,9 +13,11 @@
 #ss-toggle, #ss-manual .form-control, #ss-manual .btn { min-height: 48px; font-size: 1rem; }
 .ss-box {
     position: absolute; border: 3px solid #2fb344; border-radius: 6px;
-    box-shadow: 0 0 0 9999px rgba(0, 0, 0, .35); pointer-events: none;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, .2); pointer-events: none;
 }
 .ss-box::after {
     content: ""; position: absolute; left: 4%; right: 4%; top: 50%; height: 2px;
     background: rgba(214, 57, 57, .85);
 }
+.ss-cam-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 8px; }
+.ss-tool { min-width: 44px; min-height: 44px; font-weight: 600; opacity: .9; }
