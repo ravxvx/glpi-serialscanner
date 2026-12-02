@@ -81,3 +81,21 @@ msgstr "Skaner S/N"
 
 msgid "Scan serial number"
 msgstr "Zeskanuj numer seryjny"
+
+msgid "Choose the asset from the list first."
+msgstr "Najpierw wybierz sprzęt z listy (drugie pole: dotknij i wpisz nazwę)."
+
+msgid "This asset no longer exists."
+msgstr "Ten sprzęt już nie istnieje."
+
+msgid "Scanned"
+msgstr "Zeskanowano"
+
+msgid "The QR code held a GS1 link. The serial number was taken from it."
+msgstr "Kod QR zawierał link GS1, numer seryjny został z niego wyciągnięty."
+
+msgid "This QR code holds a coded ID from the manufacturer, not the serial number printed on the label. If it does not match, scan the barcode next to \"S/N\" instead."
+msgstr "Ten kod QR zawiera zakodowany identyfikator producenta, a nie numer seryjny z naklejki. Jeśli nie pasuje, zeskanuj kod kreskowy obok napisu „S/N”."
+
+msgid "This code is a web link, not a serial number. Scan the barcode next to \"S/N\" on the label instead."
+msgstr "Ten kod to link do strony, a nie numer seryjny. Zeskanuj kod kreskowy obok napisu „S/N” na naklejce."

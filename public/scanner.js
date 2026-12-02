@@ -99,9 +99,16 @@
         if (cfg.targetMode) { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
 
-    function renderResults(code, results) {
+    function renderResults(code, results, data) {
+        data = data || {};
         var box = $('ss-results');
         var html = '<div class="ss-code">' + esc(code) + '</div>';
+        if (data.raw && data.raw !== code) {
+            html += '<div class="small text-muted mb-2 ss-raw">' + esc(t.rawcode) + ': ' + esc(data.raw) + '</div>';
+        }
+        if (data.note && t['note_' + data.note]) {
+            html += '<div class="alert alert-' + (data.note === 'gs1' ? 'info' : 'warning') + ' py-2 mb-2">' + esc(t['note_' + data.note]) + '</div>';
+        }
 
         if (!results.length) {
             html += '<div class="alert alert-warning mb-0">' + esc(t.none) + '</div>';
@@ -138,20 +145,23 @@
     }
 
     function lookup(raw) {
-        var code = (raw || '').replace(/[\x00-\x1F\x7F]/g, '').trim();
+        // Keep GS (\x1D) separators for the server: GS1 codes need them.
+        var sent = (raw || '').replace(/[\x00-\x1C\x1E\x1F\x7F]/g, '').trim();
+        var code = sent.replace(/\x1D/g, '');
         if (!code) { return; }
         busy = true;
         $('ss-code').value = code;
         $('ss-results').innerHTML = '<div class="text-muted">' + esc(t.searching) + '</div>';
 
-        fetch(cfg.searchUrl + '?code=' + encodeURIComponent(code), {
+        fetch(cfg.searchUrl + '?code=' + encodeURIComponent(sent), {
             credentials: 'same-origin',
             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
         }).then(function (r) {
             if (!r.ok) { throw new Error('HTTP ' + r.status); }
             return r.json();
         }).then(function (data) {
-            renderResults(data.code || code, data.results || []);
+            if (data.code) { $('ss-code').value = data.code; }
+            renderResults(data.code || code, data.results || [], data);
         }).catch(function () {
             $('ss-results').innerHTML = '<div class="alert alert-danger mb-0">' + esc(t.error) + '</div>';
             prefillAssign(code, true);
@@ -179,6 +189,19 @@
         $('ss-toggle').addEventListener('click', function () {
             if (running) { stopCamera(); } else { startCamera(); }
         });
+        var assignForm = document.querySelector('#ss-assign-card form');
+        if (assignForm) {
+            assignForm.addEventListener('submit', function (e) {
+                var id = assignForm.querySelector('[name="items_id"]');
+                if (!id || !id.value || id.value === '0') {
+                    e.preventDefault();
+                    var msg = $('ss-assign-msg');
+                    msg.textContent = t.chooseasset;
+                    msg.classList.remove('d-none');
+                    msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        }
         $('ss-manual').addEventListener('submit', function (e) {
             e.preventDefault();
             lookup($('ss-code').value);

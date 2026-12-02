@@ -138,6 +138,117 @@ class Scanner extends CommonGLPI
     }
 
     /**
+     * Turn what the camera read into the serial number to look for.
+     *
+     * Handles GS1 codes, which many vendors print as QR codes:
+     *  - GS1 Digital Link URLs, e.g. https://dpp.asus.com/01/04711636415392/21/ABC123
+     *  - GS1 element strings, e.g. "(01)04711636415392(21)ABC123" or raw with ]C1/]d2/]Q3 and GS separators
+     * and labels that start with "S/N:", "SN" or "Serial:".
+     *
+     * @return array{code: string, raw: string, note: string}
+     *   note: '' (plain code), 'gs1' (serial taken from a GS1 code),
+     *         'opaque' (GS1 serial looks like an encoded id, not the printed S/N),
+     *         'url' (a link that holds no serial number)
+     */
+    public static function extractSerial(string $raw): array
+    {
+        $raw   = trim($raw);
+        $plain = self::normalizeCode($raw);
+        $out   = ['code' => $plain, 'raw' => $plain, 'note' => ''];
+
+        $serial = null;
+
+        // 1. GS1 Digital Link: .../01/<GTIN>/.../21/<serial>
+        if (preg_match('#^https?://#i', $plain)) {
+            $path = (string) parse_url($plain, PHP_URL_PATH);
+            $segs = array_values(array_filter(explode('/', $path), static fn ($s) => $s !== ''));
+            $isGs1 = false;
+            foreach ($segs as $i => $seg) {
+                if ($seg === '01' && isset($segs[$i + 1]) && preg_match('/^\d{8,14}$/', $segs[$i + 1])) {
+                    $isGs1 = true;
+                }
+            }
+            if ($isGs1) {
+                foreach ($segs as $i => $seg) {
+                    if ($seg === '21' && isset($segs[$i + 1])) {
+                        $serial = rawurldecode($segs[$i + 1]);
+                        break;
+                    }
+                }
+            }
+            if ($serial === null) {
+                parse_str((string) parse_url($plain, PHP_URL_QUERY), $query);
+                if (isset($query['21']) && is_string($query['21'])) {
+                    $serial = $query['21'];
+                }
+            }
+            if ($serial === null) {
+                $out['note'] = 'url';
+                return $out;
+            }
+        } elseif (preg_match('/\(21\)([^()]+)/', $plain, $m)) {
+            // 2. Human-readable GS1: (01)...(21)SERIAL
+            $serial = $m[1];
+        } else {
+            // 3. Raw GS1 element string (FNC1 = GS / \x1D)
+            $gs1 = preg_replace('/^\](C1|d2|Q3|e0)/', '', $raw) ?? $raw;
+            if (str_contains($raw, "\x1D") || $gs1 !== $raw) {
+                $serial = self::gs1Field(ltrim($gs1, "\x1D"), '21');
+            }
+        }
+
+        if ($serial !== null) {
+            $serial = self::normalizeCode($serial);
+            if ($serial !== '') {
+                $out['code'] = $serial;
+                // Some vendors (e.g. ASUS) put an encoded id here instead of the printed serial.
+                $out['note'] = preg_match('/^[A-Za-z0-9_-]{30,}$/', $serial) ? 'opaque' : 'gs1';
+                return $out;
+            }
+        }
+
+        // 4. Label prefixes: "S/N: ABC123", "SN ABC123", "Serial No. ABC123"
+        // "SN" needs a separator, so a serial that itself starts with "SN" is kept whole.
+        if (preg_match('/^(?:s\/n\s*[:#.]?|sn\s*[:#.]|sn\s|serial(?:\s*(?:no\.?|number))?\s*[:#.]?)\s*(\S.{2,})$/i', $plain, $m)) {
+            $out['code'] = trim($m[1]);
+        }
+        return $out;
+    }
+
+    /** Read one Application Identifier from a raw GS1 element string. */
+    private static function gs1Field(string $data, string $wanted): ?string
+    {
+        // Fixed-length AIs (data length without the AI). Anything else is variable, ended by GS.
+        $fixed = ['00' => 18, '01' => 14, '02' => 14, '11' => 6, '12' => 6, '13' => 6, '15' => 6, '16' => 6, '17' => 6, '20' => 2];
+        $pos = 0;
+        $len = strlen($data);
+        while ($pos < $len) {
+            $ai = substr($data, $pos, 2);
+            if (!ctype_digit($ai)) {
+                return null;
+            }
+            $pos += 2;
+            if (isset($fixed[$ai])) {
+                $value = substr($data, $pos, $fixed[$ai]);
+                $pos  += $fixed[$ai];
+            } elseif (in_array($ai, ['10', '21', '22'], true)) {
+                $end   = strpos($data, "\x1D", $pos);
+                $value = $end === false ? substr($data, $pos) : substr($data, $pos, $end - $pos);
+                $pos   = $end === false ? $len : $end + 1;
+            } else {
+                return null; // unknown AI: stop rather than guess
+            }
+            if ($ai === $wanted) {
+                return $value;
+            }
+            if ($pos < $len && $data[$pos] === "\x1D") {
+                $pos++;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Find assets whose serial or inventory number equals the code,
      * limited to the user's entities and rights.
      *
@@ -214,8 +325,11 @@ class Scanner extends CommonGLPI
     {
         $code = self::normalizeCode($code);
 
-        if (!in_array($itemtype, self::ITEMTYPES, true) || !in_array($field, self::FIELDS, true)) {
+        if (!in_array($field, self::FIELDS, true)) {
             return ['ok' => false, 'message' => __('Invalid request', 'serialscanner')];
+        }
+        if (!in_array($itemtype, self::ITEMTYPES, true) || $id <= 0) {
+            return ['ok' => false, 'message' => __('Choose the asset from the list first.', 'serialscanner')];
         }
         if ($code === '') {
             return ['ok' => false, 'message' => __('The scanned code is empty.', 'serialscanner')];
@@ -223,7 +337,10 @@ class Scanner extends CommonGLPI
 
         /** @var CommonDBTM $item */
         $item = new $itemtype();
-        if (!$item->getFromDB($id) || !$item->can($id, UPDATE)) {
+        if (!$item->getFromDB($id)) {
+            return ['ok' => false, 'message' => __('This asset no longer exists.', 'serialscanner')];
+        }
+        if (!$item->can($id, UPDATE)) {
             return ['ok' => false, 'message' => __('You are not allowed to update this item.', 'serialscanner')];
         }
 

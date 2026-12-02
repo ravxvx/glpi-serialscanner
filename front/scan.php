@@ -71,6 +71,11 @@ $config = [
         'error'        => __('Search failed. Check your connection and try again.', 'serialscanner'),
         'nocamera'     => __('The camera could not be started. Allow camera access in your browser, and make sure GLPI is opened over HTTPS.', 'serialscanner'),
         'insecure'     => __('The camera only works when GLPI is opened over HTTPS.', 'serialscanner'),
+        'rawcode'      => __('Scanned', 'serialscanner'),
+        'note_gs1'     => __('The QR code held a GS1 link. The serial number was taken from it.', 'serialscanner'),
+        'note_opaque'  => __('This QR code holds a coded ID from the manufacturer, not the serial number printed on the label. If it does not match, scan the barcode next to "S/N" instead.', 'serialscanner'),
+        'note_url'     => __('This code is a web link, not a serial number. Scan the barcode next to "S/N" on the label instead.', 'serialscanner'),
+        'chooseasset'  => __('Choose the asset from the list first.', 'serialscanner'),
     ],
 ];
 ?>
@@ -152,6 +157,7 @@ $config = [
           <label class="form-check-label" for="ss-overwrite"><?php echo htmlspecialchars(__('Overwrite an existing number', 'serialscanner')); ?></label>
         </div>
 
+        <div id="ss-assign-msg" class="alert alert-danger d-none"></div>
         <button type="submit" name="assign" value="1" class="btn btn-success w-100">
           <i class="ti ti-device-floppy me-1"></i><?php echo htmlspecialchars(__('Save')); ?>
         </button>

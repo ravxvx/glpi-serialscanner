@@ -19,9 +19,17 @@ if (!Scanner::canView()) {
     exit;
 }
 
-$code = Scanner::normalizeCode((string) ($_GET['code'] ?? ''));
+$parsed = Scanner::extractSerial((string) ($_GET['code'] ?? ''));
+
+$results = $parsed['note'] === 'url' ? [] : Scanner::search($parsed['code']);
+// If we pulled a serial out of a longer code, also try the code exactly as scanned.
+if ($results === [] && $parsed['raw'] !== $parsed['code']) {
+    $results = Scanner::search($parsed['raw']);
+}
 
 echo json_encode([
-    'code'    => $code,
-    'results' => Scanner::search($code),
+    'code'    => $parsed['code'],
+    'raw'     => $parsed['raw'],
+    'note'    => $parsed['note'],
+    'results' => $results,
 ]);
