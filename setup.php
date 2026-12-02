@@ -6,7 +6,7 @@
 
 use GlpiPlugin\Serialscanner\Scanner;
 
-define('PLUGIN_SERIALSCANNER_VERSION', '1.7.0');
+define('PLUGIN_SERIALSCANNER_VERSION', '1.8.0');
 define('PLUGIN_SERIALSCANNER_MIN_GLPI', '10.0.0');
 define('PLUGIN_SERIALSCANNER_MAX_GLPI', '12.0.99');
 
@@ -16,7 +16,8 @@ function plugin_init_serialscanner()
 
     $PLUGIN_HOOKS['csrf_compliant']['serialscanner'] = true;
 
-    Plugin::registerClass(Scanner::class, ['addtabon' => Scanner::ITEMTYPES]);
+    // Only in the Tools menu (no tab on asset forms).
+    Plugin::registerClass(Scanner::class);
 
     if (Plugin::isPluginActive('serialscanner') && Session::getLoginUserID()) {
         $PLUGIN_HOOKS['menu_toadd']['serialscanner'] = ['tools' => Scanner::class];

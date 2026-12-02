@@ -91,45 +91,6 @@ class Scanner extends CommonGLPI
         ));
     }
 
-    /** Tab on each supported asset's form, shown only to users who can edit it. */
-    public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
-    {
-        if ($withtemplate || !in_array($item::getType(), self::ITEMTYPES, true)) {
-            return '';
-        }
-        if (!($item instanceof CommonDBTM) || $item->isNewItem() || !$item->can($item->getID(), UPDATE)) {
-            return '';
-        }
-        return '<i class="ti ti-barcode me-2"></i>' . __('S/N scanner', 'serialscanner');
-    }
-
-    public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
-    {
-        if (!($item instanceof CommonDBTM) || !$item->can($item->getID(), UPDATE)) {
-            return false;
-        }
-        $url = self::getSearchURL() . '?' . http_build_query([
-            'itemtype' => $item::getType(),
-            'id'       => $item->getID(),
-        ]);
-        $serial      = (string) ($item->fields['serial'] ?? '');
-        $otherserial = (string) ($item->fields['otherserial'] ?? '');
-        $dash        = '<span class="text-muted">-</span>';
-
-        echo '<div class="p-3" style="max-width:480px">';
-        echo '<dl class="row mb-3">';
-        echo '<dt class="col-6">' . htmlspecialchars(__('Serial number')) . '</dt>';
-        echo '<dd class="col-6">' . ($serial !== '' ? htmlspecialchars($serial) : $dash) . '</dd>';
-        echo '<dt class="col-6">' . htmlspecialchars(__('Inventory number')) . '</dt>';
-        echo '<dd class="col-6">' . ($otherserial !== '' ? htmlspecialchars($otherserial) : $dash) . '</dd>';
-        echo '</dl>';
-        echo '<a class="btn btn-primary btn-lg w-100" href="' . htmlspecialchars($url) . '">';
-        echo '<i class="ti ti-camera me-2"></i>' . htmlspecialchars(__('Scan serial number', 'serialscanner'));
-        echo '</a>';
-        echo '</div>';
-        return true;
-    }
-
     /** @return string[] */
     public static function getCreatableTypes(): array
     {

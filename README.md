@@ -6,9 +6,9 @@ Skanowanie numerów seryjnych telefonem, prosto w GLPI. Bez aplikacji i bez toke
 
 Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działającego GLPI):
 
-| Skanowanie | Brak trafienia: zapis numeru | Zakładka na karcie sprzętu |
-|---|---|---|
-| ![Skanowanie](docs/screenshots/1-skanowanie.png) | ![Zapis numeru](docs/screenshots/2-zapis-numeru.png) | ![Zakładka Skaner S/N](docs/screenshots/3-zakladka-sprzetu.png) |
+| Skanowanie | Brak trafienia: zapis numeru |
+|---|---|
+| ![Skanowanie](docs/screenshots/1-skanowanie.png) | ![Zapis numeru](docs/screenshots/2-zapis-numeru.png) |
 
 ## Co robi
 
@@ -22,9 +22,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
 
 **Kody QR producentów (GS1):** gdy QR zawiera link w standardzie GS1 (np. `https://dpp.asus.com/01/<GTIN>/21/<numer>`) albo ciąg `(01)...(21)...`, wtyczka bierze z niego numer seryjny (pole 21), a nie cały link. Uwaga: ASUS w tym miejscu podaje zakodowany identyfikator, a nie numer z naklejki. Wtedy skanuj kod kreskowy obok napisu „S/N”. Prefiksy typu `S/N:` i `Serial No.` są obcinane.
 
-**Najpierw sprzęt:** na karcie komputera, monitora itd. jest zakładka **Skaner S/N** z przyciskiem „Zeskanuj numer seryjny”. Otwiera skaner już ustawiony na ten sprzęt; po zeskanowaniu zapisujesz numer jednym kliknięciem. Zakładkę widzi tylko ktoś, kto może edytować dany sprzęt.
-
-To samo ręcznym linkiem: `.../plugins/serialscanner/front/scan.php?itemtype=Computer&id=12` otwiera skaner od razu w trybie zapisu numeru do tego komputera.
+**Najpierw sprzęt:** wtyczka jest tylko w menu **Narzędzia** (od 1.8.0 nie ma już zakładki na karcie sprzętu). Link `.../plugins/serialscanner/front/scan.php?itemtype=Computer&id=12` otwiera skaner od razu w trybie zapisu numeru do tego komputera.
 
 ## Wymagania
 
@@ -33,7 +31,7 @@ To samo ręcznym linkiem: `.../plugins/serialscanner/front/scan.php?itemtype=Com
 
 ## Instalacja
 
-1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.7.0.zip`).
+1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.8.0.zip`).
 2. W GLPI: **Konfiguracja > Wtyczki**, przy „Serial Scanner” kliknij **Zainstaluj**, potem **Włącz**.
 3. Wtyczka nie tworzy tabel w bazie, więc deinstalacja niczego nie zostawia.
 
