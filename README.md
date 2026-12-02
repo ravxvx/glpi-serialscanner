@@ -17,7 +17,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
 3. Wtyczka szuka sprzętu po **numerze seryjnym i numerze inwentarzowym** w: komputerach, monitorach, telefonach, drukarkach, urządzeniach sieciowych i peryferiach, tylko w Twoich jednostkach.
    - Jedno trafienie: od razu otwiera kartę sprzętu.
    - Kilka trafień: pokazuje listę.
-   - Brak trafień: proponuje **dodanie nowego sprzętu** z tym numerem (typ, nazwa, nr inwentarzowy, lokalizacja; trafia do bieżącej jednostki, a po dodaniu otwiera się jego karta). Niżej jest też opcja zapisania numeru do istniejącego sprzętu. Wcześniej: proponuje zapisanie numeru do wybranego sprzętu (jako S/N albo nr inwentarzowy). Istniejący numer nadpisze tylko po zaznaczeniu „Nadpisz”. Zmiana trafia do historii sprzętu.
+   - Brak trafień: proponuje **dodanie nowego sprzętu** z tym numerem (typ, nazwa, nr inwentarzowy, lokalizacja; trafia do bieżącej jednostki, a po dodaniu otwiera się jego karta). Niżej można też zapisać numer do istniejącego sprzętu (jako S/N albo nr inwentarzowy). Istniejący numer nadpisze tylko po zaznaczeniu „Nadpisz”. Zmiana trafia do historii sprzętu.
 
 **Kody QR producentów (GS1):** gdy QR zawiera link w standardzie GS1 (np. `https://dpp.asus.com/01/<GTIN>/21/<numer>`) albo ciąg `(01)...(21)...`, wtyczka bierze z niego numer seryjny (pole 21), a nie cały link. Uwaga: ASUS w tym miejscu podaje zakodowany identyfikator, a nie numer z naklejki. Wtedy skanuj kod kreskowy obok napisu „S/N”. Prefiksy typu `S/N:` i `Serial No.` są obcinane.
 
