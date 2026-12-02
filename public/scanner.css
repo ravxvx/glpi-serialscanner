@@ -50,3 +50,14 @@
 .ss-setflags .small { font-size: .95rem; font-weight: 600; }
 .ss-asus { min-height: 3.25rem; font-size: 1.1rem; font-weight: 600; }
 .ss-asus-msg { display: block; }
+
+/* New-asset form: LADP/BYOD as big tap-to-toggle buttons (red = No, green = Yes). */
+.ss-cflag { min-height: 3.5rem; font-size: 1.3rem; font-weight: 700; white-space: normal;
+  color: #fff !important; background: #d63939 !important; border: 2px solid #a11d1d !important; }
+.ss-cflag i { font-size: 1.4em; vertical-align: -0.2em; }
+.ss-cflag .ss-cflag-on { display: none; }
+.ss-cflag-input:checked + .ss-cflag { background: #2fb344 !important; border-color: #1b7a34 !important; }
+.ss-cflag-input:checked + .ss-cflag .ss-cflag-on { display: inline; }
+.ss-cflag-input:checked + .ss-cflag .ss-cflag-off { display: none; }
+.ss-cflag-input:focus-visible + .ss-cflag { outline: 3px solid #206bc4; outline-offset: 2px; }
+.ss-cflag-input { position: absolute; clip: rect(0, 0, 0, 0); pointer-events: none; }

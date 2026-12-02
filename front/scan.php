@@ -237,12 +237,13 @@ $config = [
             <label class="form-label"><?php echo htmlspecialchars(__('Update after checking:', 'serialscanner')); ?></label>
             <?php foreach ($type_flags as $f) :
                 $fid = 'ss-cf-' . htmlspecialchars($type . '-' . $f['name']); ?>
-              <div class="form-check form-switch ss-create-flag">
-                <input class="form-check-input" type="checkbox" value="1"
-                       name="flags[<?php echo htmlspecialchars($type); ?>][<?php echo htmlspecialchars($f['name']); ?>]"
-                       id="<?php echo $fid; ?>">
-                <label class="form-check-label" for="<?php echo $fid; ?>"><?php echo htmlspecialchars(sprintf(__('Set %1$s: %2$s', 'serialscanner'), $f['label'], __('Yes'))); ?></label>
-              </div>
+              <input class="btn-check ss-cflag-input" type="checkbox" value="1" autocomplete="off"
+                     name="flags[<?php echo htmlspecialchars($type); ?>][<?php echo htmlspecialchars($f['name']); ?>]"
+                     id="<?php echo $fid; ?>">
+              <label class="btn btn-lg w-100 mb-2 ss-cflag" for="<?php echo $fid; ?>">
+                <span class="ss-cflag-off"><i class="ti ti-circle-x me-2"></i><?php echo htmlspecialchars($f['label'] . ': ' . __('No')); ?></span>
+                <span class="ss-cflag-on"><i class="ti ti-circle-check me-2"></i><?php echo htmlspecialchars($f['label'] . ': ' . __('Yes')); ?></span>
+              </label>
             <?php endforeach; ?>
           </div>
         <?php endforeach; ?>
