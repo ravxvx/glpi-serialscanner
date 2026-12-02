@@ -6,7 +6,8 @@
  */
 
 $files = [
-    'lib'  => ['lib/html5-qrcode.min.js', 'application/javascript'],
+    'lib'  => ['lib/zxing-reader.js', 'application/javascript'],
+    'wasm' => ['lib/zxing_reader.wasm', 'application/wasm'],
     'js'   => ['scanner.js', 'application/javascript'],
     'css'  => ['scanner.css', 'text/css'],
 ];
@@ -20,7 +21,9 @@ if (!isset($files[$key])) {
 [$path, $mime] = $files[$key];
 $file = dirname(__DIR__) . '/public/' . $path;
 
-header('Content-Type: ' . $mime . '; charset=UTF-8');
+// WebAssembly must be served as exactly application/wasm (no charset).
+header('Content-Type: ' . $mime . (str_starts_with($mime, 'text/') || str_ends_with($mime, 'javascript') ? '; charset=UTF-8' : ''));
+header('Content-Length: ' . filesize($file));
 header('Cache-Control: public, max-age=86400');
 header('X-Content-Type-Options: nosniff');
 readfile($file);

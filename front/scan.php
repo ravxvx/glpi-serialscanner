@@ -76,6 +76,7 @@ echo '<link rel="stylesheet" href="' . htmlspecialchars($asset_url) . '?f=css&v=
 
 $config = [
     'searchUrl' => Scanner::webDir() . '/ajax/search.php',
+    'wasmUrl'   => $asset_url . '?f=wasm&v=zx2.2.4',
     'autoOpen'  => true,
     'i18n'      => [
         'start'        => __('Start camera', 'serialscanner'),
@@ -91,8 +92,12 @@ $config = [
         'insecure'     => __('The camera only works when GLPI is opened over HTTPS.', 'serialscanner'),
         'rawcode'      => __('Scanned', 'serialscanner'),
         'note_gs1'     => __('The QR code held a GS1 link. The serial number was taken from it.', 'serialscanner'),
-        'note_opaque'  => __('This QR code holds a coded ID from the manufacturer, not the serial number printed on the label. If it does not match, scan the barcode next to "S/N" instead.', 'serialscanner'),
+        'note_opaque'  => __('This QR code holds a coded ID from the manufacturer, not the serial number printed on the label.', 'serialscanner'),
         'note_url'     => __('This code is a web link, not a serial number. Scan the barcode next to "S/N" on the label instead.', 'serialscanner'),
+        'scan_sn'      => __('Scan the barcode next to "S/N"', 'serialscanner'),
+        'hint_barcode' => __('Barcodes only: point at the long barcode next to "S/N". QR codes are ignored.', 'serialscanner'),
+        'hint_all'     => __('All codes: barcodes, QR and Data Matrix.', 'serialscanner'),
+        'nodecoder'    => __('This browser cannot read barcodes. Type the number instead, or use Chrome.', 'serialscanner'),
         'chooseasset'  => __('Choose the asset from the list first.', 'serialscanner'),
     ],
 ];
@@ -115,6 +120,12 @@ $config = [
 
       <div id="ss-reader" class="ss-reader"></div>
       <div id="ss-camera-msg" class="alert alert-warning d-none"></div>
+
+      <div class="btn-group w-100 mt-3" role="group">
+        <button type="button" class="btn btn-outline-secondary" data-ss-mode="barcode"><i class="ti ti-barcode me-1"></i><?php echo htmlspecialchars(__('Barcode (S/N)', 'serialscanner')); ?></button>
+        <button type="button" class="btn btn-outline-secondary" data-ss-mode="all"><i class="ti ti-qrcode me-1"></i><?php echo htmlspecialchars(__('All codes', 'serialscanner')); ?></button>
+      </div>
+      <div id="ss-mode-hint" class="form-hint mt-1"></div>
 
       <div class="d-flex gap-2 my-3">
         <button type="button" id="ss-toggle" class="btn btn-primary flex-fill">
@@ -230,7 +241,7 @@ $config = [
 </div>
 
 <script>window.SerialScannerConfig = <?php echo json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;</script>
-<script src="<?php echo htmlspecialchars($asset_url); ?>?f=lib&v=2.3.8"></script>
+<script src="<?php echo htmlspecialchars($asset_url); ?>?f=lib&v=zx2.2.4"></script>
 <script src="<?php echo htmlspecialchars($asset_url); ?>?f=js&v=<?php echo PLUGIN_SERIALSCANNER_VERSION; ?>"></script>
 <?php
 Html::footer();

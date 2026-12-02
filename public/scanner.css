@@ -1,5 +1,5 @@
 .ss-wrap { max-width: 640px; margin: 0 auto; padding: 0 8px; }
-.ss-reader { width: 100%; min-height: 0; border-radius: 8px; overflow: hidden; background: #000; }
+.ss-reader { position: relative; width: 100%; min-height: 0; border-radius: 8px; overflow: hidden; background: #000; }
 .ss-reader:empty { display: none; }
 .ss-reader video { width: 100% !important; height: auto !important; display: block; }
 .ss-code {
@@ -11,3 +11,11 @@
 .ss-hit { padding-top: 12px; padding-bottom: 12px; }
 .ss-picker .select2-container { width: 100% !important; }
 #ss-toggle, #ss-manual .form-control, #ss-manual .btn { min-height: 48px; font-size: 1rem; }
+.ss-box {
+    position: absolute; border: 3px solid #2fb344; border-radius: 6px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, .35); pointer-events: none;
+}
+.ss-box::after {
+    content: ""; position: absolute; left: 4%; right: 4%; top: 50%; height: 2px;
+    background: rgba(214, 57, 57, .85);
+}

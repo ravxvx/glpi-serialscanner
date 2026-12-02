@@ -13,7 +13,7 @@ Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działa
 ## Co robi
 
 1. Otwierasz **Narzędzia > Skaner numerów seryjnych** w przeglądarce telefonu i włączasz aparat.
-2. Skanujesz kod kreskowy lub QR (Code 128, Code 39, EAN, UPC, ITF, Data Matrix, QR, PDF417). Numer można też wpisać ręcznie.
+2. Domyślnie skaner czyta tylko **kody kreskowe** (tryb „Kod kreskowy (S/N)”), żeby kod QR obok nie przeszkadzał. Przełącznik „Wszystkie kody” włącza też QR i Data Matrix. Skanujesz kod kreskowy lub QR (Code 128, Code 39, EAN, UPC, ITF, Data Matrix, QR, PDF417). Numer można też wpisać ręcznie.
 3. Wtyczka szuka sprzętu po **numerze seryjnym i numerze inwentarzowym** w: komputerach, monitorach, telefonach, drukarkach, urządzeniach sieciowych i peryferiach, tylko w Twoich jednostkach.
    - Jedno trafienie: od razu otwiera kartę sprzętu.
    - Kilka trafień: pokazuje listę.
@@ -32,7 +32,7 @@ To samo ręcznym linkiem: `.../plugins/serialscanner/front/scan.php?itemtype=Com
 
 ## Instalacja
 
-1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.3.0.zip`).
+1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.4.0.zip`).
 2. W GLPI: **Konfiguracja > Wtyczki**, przy „Serial Scanner” kliknij **Zainstaluj**, potem **Włącz**.
 3. Wtyczka nie tworzy tabel w bazie, więc deinstalacja niczego nie zostawia.
 
@@ -47,5 +47,5 @@ To samo ręcznym linkiem: `.../plugins/serialscanner/front/scan.php?itemtype=Com
 - `front/scan.php` – strona skanera
 - `ajax/search.php` – wyszukiwanie (JSON)
 - `public/scanner.js`, `public/scanner.css` – interfejs
-- `public/lib/html5-qrcode.min.js` – biblioteka skanera (html5-qrcode 2.3.8, Apache 2.0)
+- `public/lib/zxing-reader.js`, `public/lib/zxing_reader.wasm` – dekoder kodów (zxing-wasm 2.2.4, ZXing C++ w WebAssembly, MIT)
 - `locales/pl_PL.*` – tłumaczenie polskie

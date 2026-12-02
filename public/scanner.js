@@ -4,11 +4,15 @@
 
     var cfg = window.SerialScannerConfig || {};
     var t = cfg.i18n || {};
-    var reader = null;
     var running = false;
     var busy = false;
     var lastCode = '';
     var lastAt = 0;
+    // 'barcode' = 1D barcodes only (labels with both a QR and an S/N barcode),
+    // 'all' = every format. The choice is remembered on this phone.
+    // Default: barcodes, because serial numbers are almost always printed as a barcode.
+    var mode = 'barcode';
+    try { mode = localStorage.getItem('serialscanner.mode') === 'all' ? 'all' : 'barcode'; } catch (e) {}
 
     var $ = function (id) { return document.getElementById(id); };
     var esc = function (s) {
@@ -31,11 +35,107 @@
         btn.classList.toggle('btn-outline-danger', isRunning);
     }
 
-    function formats() {
-        if (typeof Html5QrcodeSupportedFormats === 'undefined') { return undefined; }
-        var F = Html5QrcodeSupportedFormats;
-        return [F.QR_CODE, F.DATA_MATRIX, F.CODE_128, F.CODE_39, F.CODE_93,
-                F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.ITF, F.CODABAR, F.PDF_417];
+    /* ------------------------------------------------------------ camera + decoding
+     * Decoder: ZXing C++ compiled to WebAssembly (zxing-wasm). It reads dense
+     * Code 128 serial barcodes from phone cameras much better than the older
+     * JavaScript port. Falls back to the browser's own BarcodeDetector.
+     */
+    var stream = null;
+    var video = null;
+    var loopTimer = null;
+    var decoding = false;
+    var decoderPromise = null;
+    var nativeDetectors = {};
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    var FORMATS = {
+        barcode: ['Code128', 'Code39', 'Code93', 'EAN-13', 'EAN-8', 'UPC-A', 'UPC-E', 'ITF', 'Codabar'],
+        all: ['QRCode', 'DataMatrix', 'PDF417', 'Aztec', 'Code128', 'Code39', 'Code93', 'EAN-13', 'EAN-8', 'UPC-A', 'UPC-E', 'ITF', 'Codabar']
+    };
+    var NATIVE = {
+        barcode: ['code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf', 'codabar'],
+        all: ['qr_code', 'data_matrix', 'pdf417', 'aztec', 'code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf', 'codabar']
+    };
+
+    function zxingDecode() {
+        var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        return window.ZXingWASM.readBarcodes(img, {
+            formats: FORMATS[mode], tryHarder: true, maxNumberOfSymbols: 1
+        }).then(function (r) {
+            var hit = r.filter(function (x) { return x.isValid && x.text; })[0];
+            return hit ? hit.text : null;
+        });
+    }
+
+    function nativeDecode() {
+        if (!nativeDetectors[mode]) {
+            nativeDetectors[mode] = window.BarcodeDetector.getSupportedFormats().then(function (sup) {
+                return new window.BarcodeDetector({ formats: NATIVE[mode].filter(function (f) { return sup.indexOf(f) >= 0; }) });
+            });
+        }
+        return nativeDetectors[mode].then(function (d) { return d.detect(canvas); }).then(function (r) {
+            return r.length ? r[0].rawValue : null;
+        });
+    }
+
+    function getDecoder() {
+        if (decoderPromise) { return decoderPromise; }
+        decoderPromise = new Promise(function (resolve, reject) {
+            function fallback() {
+                if ('BarcodeDetector' in window) { resolve(nativeDecode); } else { reject(new Error('nodecoder')); }
+            }
+            if (!window.ZXingWASM) { fallback(); return; }
+            try {
+                Promise.resolve(window.ZXingWASM.prepareZXingModule({
+                    overrides: {
+                        locateFile: function (path, prefix) {
+                            return /\.wasm$/.test(path) ? cfg.wasmUrl : prefix + path;
+                        }
+                    },
+                    fireImmediately: true
+                })).then(function () { resolve(zxingDecode); }, fallback);
+            } catch (e) {
+                fallback();
+            }
+        });
+        decoderPromise.catch(function () { decoderPromise = null; });
+        return decoderPromise;
+    }
+
+    /** Scan area in video pixels: a wide low strip for barcodes, a larger box otherwise. */
+    function scanBox() {
+        var vw = video.videoWidth, vh = video.videoHeight;
+        var bw = Math.round(vw * 0.94);
+        var bh = mode === 'barcode' ? Math.min(Math.round(vh * 0.5), Math.round(bw * 0.3)) : Math.min(Math.round(vh * 0.85), Math.round(bw * 0.8));
+        return { x: Math.round((vw - bw) / 2), y: Math.round((vh - bh) / 2), w: bw, h: bh, vw: vw, vh: vh };
+    }
+
+    function drawBox() {
+        var el = $('ss-box');
+        if (!el || !video || !video.videoWidth) { return; }
+        var b = scanBox();
+        el.style.left = (b.x / b.vw * 100) + '%';
+        el.style.top = (b.y / b.vh * 100) + '%';
+        el.style.width = (b.w / b.vw * 100) + '%';
+        el.style.height = (b.h / b.vh * 100) + '%';
+    }
+
+    function tick(decode) {
+        if (!running) { return; }
+        if (!busy && !decoding && video.videoWidth) {
+            var b = scanBox();
+            var scale = Math.min(1, 1600 / b.w);
+            canvas.width = Math.round(b.w * scale);
+            canvas.height = Math.round(b.h * scale);
+            ctx.drawImage(video, b.x, b.y, b.w, b.h, 0, 0, canvas.width, canvas.height);
+            decoding = true;
+            decode().then(function (text) {
+                decoding = false;
+                if (text && running) { onScan(text); }
+            }, function () { decoding = false; });
+        }
+        loopTimer = setTimeout(function () { tick(decode); }, 120);
     }
 
     function startCamera() {
@@ -43,40 +143,63 @@
             showCameraMsg(t.insecure);
             return;
         }
-        if (!reader) {
-            reader = new Html5Qrcode('ss-reader', {
-                formatsToSupport: formats(),
-                experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-                verbose: false
-            });
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showCameraMsg(t.nocamera);
+            return;
         }
         showCameraMsg('');
-        reader.start(
-            { facingMode: 'environment' },
-            {
-                fps: 10,
-                // Wide box: most serial labels are 1D barcodes.
-                qrbox: function (w, h) {
-                    var bw = Math.floor(Math.min(w * 0.9, 420));
-                    return { width: bw, height: Math.floor(Math.min(h * 0.6, bw * 0.6)) };
-                }
-            },
-            onScan,
-            function () { /* per-frame "not found" - ignore */ }
-        ).then(function () {
+        navigator.mediaDevices.getUserMedia({
+            audio: false,
+            // Higher resolution helps with long, thin serial barcodes.
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+        }).then(function (s) {
+            stream = s;
+            var box = $('ss-reader');
+            box.innerHTML = '<video playsinline muted autoplay></video><div id="ss-box" class="ss-box"></div>';
+            video = box.querySelector('video');
+            video.srcObject = s;
+            video.addEventListener('loadedmetadata', drawBox);
+            return video.play();
+        }).then(function () {
             running = true;
             setToggle(true);
-        }).catch(function () {
-            showCameraMsg(t.nocamera);
+            drawBox();
+            return getDecoder();
+        }).then(function (decode) {
+            tick(decode);
+        }).catch(function (err) {
+            var noDecoder = err && err.message === 'nodecoder';
+            stopCamera();
+            showCameraMsg(noDecoder ? t.nodecoder : t.nocamera);
         });
     }
 
+    function setMode(m) {
+        mode = m === 'barcode' ? 'barcode' : 'all';
+        try { localStorage.setItem('serialscanner.mode', mode); } catch (e) {}
+        document.querySelectorAll('[data-ss-mode]').forEach(function (b) {
+            var on = b.getAttribute('data-ss-mode') === mode;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        var hint = $('ss-mode-hint');
+        if (hint) { hint.textContent = mode === 'barcode' ? t.hint_barcode : t.hint_all; }
+        drawBox();
+        return Promise.resolve();
+    }
+
     function stopCamera() {
-        if (!reader || !running) { return Promise.resolve(); }
-        return reader.stop().then(function () {
-            running = false;
-            setToggle(false);
-        }).catch(function () {});
+        running = false;
+        clearTimeout(loopTimer);
+        if (stream) {
+            stream.getTracks().forEach(function (tr) { tr.stop(); });
+            stream = null;
+        }
+        video = null;
+        var box = $('ss-reader');
+        if (box) { box.innerHTML = ''; }
+        setToggle(false);
+        return Promise.resolve();
     }
 
     function onScan(text) {
@@ -116,6 +239,23 @@
         }
         if (data.note && t['note_' + data.note]) {
             html += '<div class="alert alert-' + (data.note === 'gs1' ? 'info' : 'warning') + ' py-2 mb-2">' + esc(t['note_' + data.note]) + '</div>';
+        }
+
+        if (!results.length && (data.note === 'opaque' || data.note === 'url')) {
+            // Not a usable serial: do not offer to save it, send the user to the S/N barcode.
+            html += '<button type="button" id="ss-rescan" class="btn btn-primary btn-lg w-100 mt-1">' +
+                '<i class="ti ti-barcode me-2"></i>' + esc(t.scan_sn) + '</button>';
+            box.innerHTML = html;
+            prefillAssign('', false);
+            prefillCreate('', false);
+            $('ss-rescan').addEventListener('click', function () {
+                setMode('barcode').then(function () {
+                    box.innerHTML = '';
+                    startCamera();
+                    $('ss-reader').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            });
+            return;
         }
 
         if (!results.length) {
@@ -196,6 +336,11 @@
             var card = $('ss-assign-card');
             if (card) { card.classList.remove('d-none'); }
         }
+
+        document.querySelectorAll('[data-ss-mode]').forEach(function (b) {
+            b.addEventListener('click', function () { setMode(b.getAttribute('data-ss-mode')); });
+        });
+        setMode(mode);
 
         $('ss-toggle').addEventListener('click', function () {
             if (running) { stopCamera(); } else { startCamera(); }
