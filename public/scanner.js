@@ -407,10 +407,57 @@
             // Single match: big Yes/No panel (e.g. LADP) and an Open button. No automatic redirect.
             var one = results[0];
             var extra = document.createElement('div');
+            var isAsus = /asus/i.test(one.manufacturer || '') || !one.manufacturer;
+            var sn = one.serial || code;
+            var setHtml = '';
+            if (one.canupdate && one.flags && one.flags.length && $('ss-flag-form')) {
+                setHtml = '<div class="ss-setflags mt-3"><div class="small text-muted mb-1">' + esc(t.setflags) + '</div>' +
+                    one.flags.map(function (f) {
+                        var to = !f.value;
+                        return '<button type="button" class="btn ' + (to ? 'btn-outline-success' : 'btn-outline-danger') +
+                            ' w-100 mb-2 ss-setflag" data-field="' + esc(f.name) + '" data-value="' + (to ? '1' : '0') + '">' +
+                            '<i class="ti ' + (to ? 'ti-circle-check' : 'ti-circle-x') + ' me-2"></i>' +
+                            esc((t.setto || '%1$s: %2$s').replace('%1$s', f.label).replace('%2$s', to ? t.yes : t.no)) + '</button>';
+                    }).join('') + '</div>';
+            }
             extra.innerHTML = flagsHtml(one.flags, true) +
+                (isAsus ? '<button type="button" class="btn btn-outline-primary btn-lg w-100 mt-3 ss-asus">' +
+                    '<i class="ti ti-shield-check me-2"></i>' + esc(t.asuscheck) + '</button>' +
+                    '<div class="alert alert-info py-2 mt-2 mb-0 d-none ss-asus-msg"></div>' : '') +
+                setHtml +
                 '<a class="btn btn-primary btn-lg w-100 mt-3 ss-open" href="' + esc(one.url) + '">' +
                 '<i class="ti ti-external-link me-2"></i>' + esc(t.openasset) + '</a>';
             box.appendChild(extra);
+
+            var asusBtn = extra.querySelector('.ss-asus');
+            if (asusBtn) {
+                asusBtn.addEventListener('click', function () {
+                    var msg = extra.querySelector('.ss-asus-msg');
+                    var show = function (ok) {
+                        msg.textContent = ok ? t.asuscopied : (t.asuscopyfail || '%s').replace('%s', sn);
+                        msg.classList.remove('d-none');
+                    };
+                    // Open the tab first (inside the click), then copy.
+                    window.open(cfg.asusUrl, '_blank', 'noopener');
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(sn).then(function () { show(true); }, function () { show(false); });
+                    } else {
+                        show(false);
+                    }
+                });
+            }
+            extra.querySelectorAll('.ss-setflag').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var form = $('ss-flag-form');
+                    form.elements.itemtype.value = one.itemtype;
+                    form.elements.items_id.value = one.id;
+                    form.elements.field.value = b.getAttribute('data-field');
+                    form.elements.value.value = b.getAttribute('data-value');
+                    form.elements.code.value = code;
+                    b.disabled = true;
+                    form.submit();
+                });
+            });
         }
     }
 
@@ -482,5 +529,10 @@
             lookup($('ss-code').value);
         });
         window.addEventListener('pagehide', stopCamera);
+
+        // Back from saving a Yes/No field: show the same asset again.
+        if (cfg.initialCode) {
+            lookup(cfg.initialCode);
+        }
     }
 })();

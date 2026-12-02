@@ -36,3 +36,6 @@
 .ss-flags-big .ss-flag-yes { background: #2fb344; color: #fff; border-color: #1b7a34; }
 .ss-flags-big .ss-flag-no { background: #d63939; color: #fff; border-color: #a11d1d; }
 .ss-open { min-height: 52px; font-size: 1.1rem; }
+
+/* ASUS warranty check and Yes/No setters (1.9.0) */
+.ss-asus, .ss-setflag { white-space: normal; }

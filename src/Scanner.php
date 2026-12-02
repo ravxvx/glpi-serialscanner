@@ -201,7 +201,12 @@ class Scanner extends CommonGLPI
                         }
                     }
                     if ($fields !== []) {
-                        self::$flagDefs[$itemtype][] = ['table' => $table, 'fields' => $fields];
+                        self::$flagDefs[$itemtype][] = [
+                            'table'  => $table,
+                            'ctid'   => (int) $ct['id'],
+                            'cname'  => strtolower((string) $ct['name']),
+                            'fields' => $fields,
+                        ];
                     }
                 }
             }
@@ -215,6 +220,7 @@ class Scanner extends CommonGLPI
                 foreach ($def['fields'] as $f) {
                     // Same as the Fields plugin form: no value saved yet means "No".
                     $flags[] = [
+                        'name'  => $f['name'],
                         'label' => $f['label'],
                         'value' => (int) ($row[$f['name']] ?? 0) === 1,
                     ];
@@ -383,7 +389,7 @@ class Scanner extends CommonGLPI
             }
 
             $iterator = $DB->request([
-                'SELECT' => ['id', 'name', 'serial', 'otherserial', 'entities_id'],
+                'SELECT' => ['id', 'name', 'serial', 'otherserial', 'entities_id', 'manufacturers_id'],
                 'FROM'   => $table,
                 'WHERE'  => $where,
                 'LIMIT'  => $limit,
@@ -407,6 +413,8 @@ class Scanner extends CommonGLPI
                     'entity'      => \Dropdown::getDropdownName('glpi_entities', $row['entities_id']),
                     'url'         => $type::getFormURLWithID($row['id']),
                     'flags'       => self::fieldFlags($type, (int) $row['id']),
+                    'manufacturer' => \Dropdown::getDropdownName('glpi_manufacturers', (int) ($row['manufacturers_id'] ?? 0)),
+                    'canupdate'   => $item->can($row['id'], UPDATE),
                 ];
             }
         }
@@ -460,5 +468,82 @@ class Scanner extends CommonGLPI
             return ['ok' => false, 'message' => __('The item could not be updated.', 'serialscanner')];
         }
         return ['ok' => true, 'message' => __('Number saved.', 'serialscanner'), 'url' => $url];
+    }
+    /**
+     * Set a "Fields" plugin Yes/No field (e.g. LADP) of an asset.
+     * Goes through the Fields plugin's own class when it is loaded, so its hooks run
+     * (and the Device Timeline plugin records who changed it).
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public static function setFlag(string $itemtype, int $id, string $field, bool $value): array
+    {
+        /** @var DBmysql $DB */
+        global $DB;
+
+        if (!in_array($itemtype, self::ITEMTYPES, true) || $id <= 0) {
+            return ['ok' => false, 'message' => __('Invalid request', 'serialscanner')];
+        }
+        /** @var CommonDBTM $item */
+        $item = new $itemtype();
+        if (!$item->getFromDB($id)) {
+            return ['ok' => false, 'message' => __('This asset no longer exists.', 'serialscanner')];
+        }
+        if (!$item->can($id, UPDATE)) {
+            return ['ok' => false, 'message' => __('You are not allowed to update this item.', 'serialscanner')];
+        }
+
+        self::fieldFlags($itemtype, $id); // loads the field definitions
+        $def = null;
+        $label = $field;
+        foreach (self::$flagDefs[$itemtype] ?? [] as $d) {
+            foreach ($d['fields'] as $f) {
+                if ($f['name'] === $field) {
+                    $def   = $d;
+                    $label = $f['label'];
+                }
+            }
+        }
+        if ($def === null) {
+            return ['ok' => false, 'message' => __('Invalid request', 'serialscanner')];
+        }
+
+        $val   = $value ? 1 : 0;
+        $where = ['items_id' => $id, 'itemtype' => $itemtype];
+        $ok    = false;
+        try {
+            $class = 'PluginFields' . ucfirst(strtolower($itemtype)) . $def['cname'];
+            if (class_exists($class) && is_subclass_of($class, \CommonDBTM::class)) {
+                /** @var CommonDBTM $obj */
+                $obj = new $class();
+                if ($obj->getFromDBByCrit($where)) {
+                    $ok = (bool) $obj->update(['id' => $obj->getID(), $field => $val]);
+                } else {
+                    $ok = (bool) $obj->add($where + ['plugin_fields_containers_id' => $def['ctid'], $field => $val]);
+                }
+            }
+            if (!$ok) {
+                $exists = count($DB->request(['FROM' => $def['table'], 'WHERE' => $where, 'LIMIT' => 1])) > 0;
+                $ok = $exists
+                    ? (bool) $DB->update($def['table'], [$field => $val], $where)
+                    : (bool) $DB->insert($def['table'], $where + ['plugin_fields_containers_id' => $def['ctid'], $field => $val]);
+            }
+        } catch (\Throwable $e) {
+            $ok = false;
+        }
+        if (!$ok) {
+            return ['ok' => false, 'message' => __('The item could not be updated.', 'serialscanner')];
+        }
+
+        // Let the Device Timeline plugin record the change with the user's name right away.
+        if (class_exists('GlpiPlugin\\Devicetimeline\\Timeline') && method_exists('GlpiPlugin\\Devicetimeline\\Timeline', 'syncFlags')) {
+            try {
+                \GlpiPlugin\Devicetimeline\Timeline::syncFlags((string) ($_SESSION['glpiname'] ?? '-'));
+            } catch (\Throwable $e) {
+                // not critical
+            }
+        }
+
+        return ['ok' => true, 'message' => sprintf(__('%1$s set to %2$s.', 'serialscanner'), $label, $value ? __('Yes') : __('No'))];
     }
 }

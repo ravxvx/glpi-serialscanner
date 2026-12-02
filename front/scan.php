@@ -53,6 +53,23 @@ if (isset($_POST['create'])) {
     Html::redirect($result['url'] ?? $page_url);
 }
 
+// ---- Set a Yes/No field (e.g. LADP) from the scan result ----
+if (isset($_POST['setflag'])) {
+    $result = Scanner::setFlag(
+        (string) ($_POST['itemtype'] ?? ''),
+        (int) ($_POST['items_id'] ?? 0),
+        (string) ($_POST['field'] ?? ''),
+        !empty($_POST['value'])
+    );
+    Session::addMessageAfterRedirect(
+        htmlspecialchars($result['message']),
+        false,
+        $result['ok'] ? INFO : ERROR
+    );
+    $code = Scanner::normalizeCode((string) ($_POST['code'] ?? ''));
+    Html::redirect($page_url . ($code !== '' ? '?code=' . rawurlencode($code) : ''));
+}
+
 // ---- Page ----
 $updatable = Scanner::getUpdatableTypes();
 $creatable = Scanner::getCreatableTypes();
@@ -78,6 +95,8 @@ $config = [
     'searchUrl' => Scanner::webDir() . '/ajax/search.php',
     'wasmUrl'   => $asset_url . '?f=wasm&v=zx2.2.4',
     'autoOpen'  => true,
+    'initialCode' => Scanner::normalizeCode((string) ($_GET['code'] ?? '')),
+    'asusUrl'   => 'https://www.asus.com/support/warranty-status-inquiry/',
     'i18n'      => [
         'start'        => __('Start camera', 'serialscanner'),
         'stop'         => __('Stop camera', 'serialscanner'),
@@ -104,6 +123,11 @@ $config = [
         'torch'        => __('Light', 'serialscanner'),
         'nodecoder'    => __('This browser cannot read barcodes. Type the number instead, or use Chrome.', 'serialscanner'),
         'chooseasset'  => __('Choose the asset from the list first.', 'serialscanner'),
+        'asuscheck'    => __('Check warranty on the ASUS website', 'serialscanner'),
+        'asuscopied'   => __('Serial number copied. Paste it on the ASUS page, tick the consent box and look for "Accidental Damage Protection".', 'serialscanner'),
+        'asuscopyfail' => __('Copy the serial number by hand: %s', 'serialscanner'),
+        'setto'        => __('Set %1$s: %2$s', 'serialscanner'),
+        'setflags'     => __('Update after checking:', 'serialscanner'),
     ],
 ];
 ?>
@@ -244,6 +268,15 @@ $config = [
   </div>
   <?php endif; ?>
 </div>
+
+<form id="ss-flag-form" method="post" action="<?php echo htmlspecialchars($page_url); ?>" class="d-none">
+  <input type="hidden" name="itemtype">
+  <input type="hidden" name="items_id">
+  <input type="hidden" name="field">
+  <input type="hidden" name="value">
+  <input type="hidden" name="code">
+  <input type="hidden" name="setflag" value="1">
+<?php Html::closeForm(); ?>
 
 <script>window.SerialScannerConfig = <?php echo json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;</script>
 <script src="<?php echo htmlspecialchars($asset_url); ?>?f=lib&v=zx2.2.4"></script>

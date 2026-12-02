@@ -150,3 +150,21 @@ msgstr "Latarka"
 
 msgid "Open the asset"
 msgstr "Otwórz kartę sprzętu"
+
+msgid "Check warranty on the ASUS website"
+msgstr "Sprawdź gwarancję na stronie ASUS"
+
+msgid "Serial number copied. Paste it on the ASUS page, tick the consent box and look for \"Accidental Damage Protection\"."
+msgstr "Numer seryjny skopiowany. Wklej go na stronie ASUS, zaznacz zgodę i sprawdź wiersz „Accidental Damage Protection”."
+
+msgid "Copy the serial number by hand: %s"
+msgstr "Skopiuj numer seryjny ręcznie: %s"
+
+msgid "Set %1$s: %2$s"
+msgstr "Ustaw %1$s: %2$s"
+
+msgid "Update after checking:"
+msgstr "Po sprawdzeniu zaktualizuj:"
+
+msgid "%1$s set to %2$s."
+msgstr "%1$s ustawione na: %2$s."
