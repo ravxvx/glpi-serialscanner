@@ -450,7 +450,7 @@
                 setHtml = '<div class="ss-setflags mt-3"><div class="small text-muted mb-1">' + esc(t.setflags) + '</div>' +
                     one.flags.map(function (f) {
                         var to = !f.value;
-                        return '<button type="button" class="btn ' + (to ? 'btn-outline-success' : 'btn-outline-danger') +
+                        return '<button type="button" class="btn btn-lg ' + (to ? 'btn-success' : 'btn-danger') +
                             ' w-100 mb-2 ss-setflag" data-field="' + esc(f.name) + '" data-value="' + (to ? '1' : '0') + '">' +
                             '<i class="ti ' + (to ? 'ti-circle-check' : 'ti-circle-x') + ' me-2"></i>' +
                             esc((t.setto || '%1$s: %2$s').replace('%1$s', f.label).replace('%2$s', to ? t.yes : t.no)) + '</button>';
@@ -459,7 +459,7 @@
             var noLadp = (one.flags || []).some(function (f) { return /ladp/i.test(f.label + ' ' + (f.name || '')) && f.value === false; });
             extra.innerHTML = flagsHtml(one.flags, true) +
                 (noLadp ? '<div class="alert alert-warning ss-noladp mt-2 mb-0"><i class="ti ti-alert-triangle me-2"></i>' + esc(t.noladp) + '</div>' : '') +
-                (isAsus ? '<button type="button" class="btn btn-outline-primary btn-lg w-100 mt-3 ss-asus">' +
+                (isAsus ? '<button type="button" class="btn btn-primary btn-lg w-100 mt-3 ss-asus">' +
                     '<i class="ti ti-shield-check me-2"></i>' + esc(t.asuscheck) + '</button>' +
                     '<div class="alert alert-info py-2 mt-2 mb-0 d-none ss-asus-msg"></div>' : '') +
                 setHtml +
@@ -474,8 +474,8 @@
                     // Copy BEFORE opening the new tab: once the ASUS tab has focus, this page may no
                     // longer write to the clipboard (that is why 1.9.0 did not copy on phones).
                     var ok = copyText(sn);
-                    msg.innerHTML = esc(ok ? t.asuscopied : (t.asuscopyfail || '%s').replace('%s', '')) +
-                        '<div class="ss-asus-sn mt-2">' + esc(sn) + '</div>';
+                    msg.innerHTML = '<div class="w-100">' + esc(ok ? t.asuscopied : (t.asuscopyfail || '%s').replace('%s', '')) +
+                        '<div class="ss-asus-sn mt-2">' + esc(sn) + '</div></div>';
                     msg.classList.remove('d-none');
                     window.open(cfg.asusUrl, '_blank', 'noopener');
                 });
