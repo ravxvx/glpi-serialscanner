@@ -2,6 +2,14 @@
 
 Skanowanie numerów seryjnych telefonem, prosto w GLPI. Bez aplikacji i bez tokenów API: strona działa na zwykłej sesji GLPI i uprawnieniach użytkownika.
 
+## Jak to wygląda
+
+Podgląd ekranów na telefonie (makiety interfejsu wtyczki, nie zrzuty z działającego GLPI):
+
+| Skanowanie | Brak trafienia: zapis numeru | Zakładka na karcie sprzętu |
+|---|---|---|
+| ![Skanowanie](docs/screenshots/1-skanowanie.png) | ![Zapis numeru](docs/screenshots/2-zapis-numeru.png) | ![Zakładka Skaner S/N](docs/screenshots/3-zakladka-sprzetu.png) |
+
 ## Co robi
 
 1. Otwierasz **Narzędzia > Skaner numerów seryjnych** w przeglądarce telefonu i włączasz aparat.
