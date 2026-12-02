@@ -1,0 +1,13 @@
+.ss-wrap { max-width: 640px; margin: 0 auto; padding: 0 8px; }
+.ss-reader { width: 100%; min-height: 0; border-radius: 8px; overflow: hidden; background: #000; }
+.ss-reader:empty { display: none; }
+.ss-reader video { width: 100% !important; height: auto !important; display: block; }
+.ss-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.15rem; font-weight: 600; word-break: break-all;
+    padding: 8px 12px; margin-bottom: 8px; border-radius: 6px;
+    background: rgba(32, 107, 196, .08);
+}
+.ss-hit { padding-top: 12px; padding-bottom: 12px; }
+.ss-picker .select2-container { width: 100% !important; }
+#ss-toggle, #ss-manual .form-control, #ss-manual .btn { min-height: 48px; font-size: 1rem; }

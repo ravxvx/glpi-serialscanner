@@ -1,0 +1,39 @@
+# Serial Scanner (GLPI plugin)
+
+Skanowanie numerów seryjnych telefonem, prosto w GLPI. Bez aplikacji i bez tokenów API: strona działa na zwykłej sesji GLPI i uprawnieniach użytkownika.
+
+## Co robi
+
+1. Otwierasz **Narzędzia > Skaner numerów seryjnych** w przeglądarce telefonu i włączasz aparat.
+2. Skanujesz kod kreskowy lub QR (Code 128, Code 39, EAN, UPC, ITF, Data Matrix, QR, PDF417). Numer można też wpisać ręcznie.
+3. Wtyczka szuka sprzętu po **numerze seryjnym i numerze inwentarzowym** w: komputerach, monitorach, telefonach, drukarkach, urządzeniach sieciowych i peryferiach, tylko w Twoich jednostkach.
+   - Jedno trafienie: od razu otwiera kartę sprzętu.
+   - Kilka trafień: pokazuje listę.
+   - Brak trafień: proponuje zapisanie numeru do wybranego sprzętu (jako S/N albo nr inwentarzowy). Istniejący numer nadpisze tylko po zaznaczeniu „Nadpisz”. Zmiana trafia do historii sprzętu.
+
+Link z wybranym sprzętem: `.../plugins/serialscanner/front/scan.php?itemtype=Computer&id=12` otwiera skaner od razu w trybie zapisu numeru do tego komputera.
+
+## Wymagania
+
+- GLPI 10.0, 11.0 lub 12.0, PHP 8.1+
+- GLPI otwarte przez **HTTPS** (przeglądarka nie da dostępu do aparatu przez HTTP)
+
+## Instalacja
+
+1. Skopiuj folder `serialscanner` do katalogu `plugins/` GLPI (lub rozpakuj `serialscanner-1.0.0.zip`).
+2. W GLPI: **Konfiguracja > Wtyczki**, przy „Serial Scanner” kliknij **Zainstaluj**, potem **Włącz**.
+3. Wtyczka nie tworzy tabel w bazie, więc deinstalacja niczego nie zostawia.
+
+## Uprawnienia
+
+- Menu widzi każdy, kto może czytać co najmniej jeden z obsługiwanych typów sprzętu.
+- Zapis numeru wymaga prawa edycji danego sprzętu.
+
+## Pliki
+
+- `src/Scanner.php` – wyszukiwanie i zapis
+- `front/scan.php` – strona skanera
+- `ajax/search.php` – wyszukiwanie (JSON)
+- `public/scanner.js`, `public/scanner.css` – interfejs
+- `public/lib/html5-qrcode.min.js` – biblioteka skanera (html5-qrcode 2.3.8, Apache 2.0)
+- `locales/pl_PL.*` – tłumaczenie polskie

@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pl_PL\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "Asset"
+msgstr "Sprzęt"
+
+msgid "Found %d asset(s)"
+msgstr "Znaleziono sprzęt: %d"
+
+msgid "Invalid request"
+msgstr "Nieprawidłowe żądanie"
+
+msgid "No asset has this serial or inventory number."
+msgstr "Żaden sprzęt nie ma takiego numeru seryjnego ani inwentarzowego."
+
+msgid "Number saved."
+msgstr "Numer zapisany."
+
+msgid "Open"
+msgstr "Otwórz"
+
+msgid "Or type the number"
+msgstr "Albo wpisz numer"
+
+msgid "Overwrite an existing number"
+msgstr "Nadpisz istniejący numer"
+
+msgid "Save as"
+msgstr "Zapisz jako"
+
+msgid "Save this number to an asset"
+msgstr "Zapisz ten numer do sprzętu"
+
+msgid "Scanned code"
+msgstr "Zeskanowany kod"
+
+msgid "Scanning for: %s"
+msgstr "Skanujesz dla: %s"
+
+msgid "Search failed. Check your connection and try again."
+msgstr "Wyszukiwanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie."
+
+msgid "Searching…"
+msgstr "Szukam…"
+
+msgid "Serial scanner"
+msgstr "Skaner numerów seryjnych"
+
+msgid "Start camera"
+msgstr "Włącz aparat"
+
+msgid "Stop camera"
+msgstr "Wyłącz aparat"
+
+msgid "The camera could not be started. Allow camera access in your browser, and make sure GLPI is opened over HTTPS."
+msgstr "Nie udało się włączyć aparatu. Zezwól przeglądarce na dostęp do aparatu i upewnij się, że GLPI jest otwarte przez HTTPS."
+
+msgid "The camera only works when GLPI is opened over HTTPS."
+msgstr "Aparat działa tylko, gdy GLPI jest otwarte przez HTTPS."
+
+msgid "The item could not be updated."
+msgstr "Nie udało się zaktualizować sprzętu."
+
+msgid "The scanned code is empty."
+msgstr "Zeskanowany kod jest pusty."
+
+msgid "This item already has that number."
+msgstr "Ten sprzęt ma już ten numer."
+
+msgid "This item already has the number \"%s\". Tick \"Overwrite\" to replace it."
+msgstr "Ten sprzęt ma już numer „%s”. Zaznacz „Nadpisz”, aby go zastąpić."
+
+msgid "You are not allowed to update this item."
+msgstr "Nie masz uprawnień do edycji tego sprzętu."

@@ -1,0 +1,168 @@
+<?php
+
+/**
+ * Phone-friendly page: scan a barcode / QR code, find matching assets,
+ * or write the code into an asset's serial or inventory number.
+ *
+ * Optional GET parameters to preselect the target asset:
+ *   ?itemtype=Computer&id=12
+ */
+
+use GlpiPlugin\Serialscanner\Scanner;
+
+include('../../../inc/includes.php');
+
+Session::checkLoginUser();
+if (!Scanner::canView()) {
+    Html::displayRightError();
+}
+
+$page_url = Scanner::getSearchURL();
+
+// ---- Assign a scanned code to an asset (classic form POST, CSRF checked by GLPI) ----
+if (isset($_POST['assign'])) {
+    $result = Scanner::assign(
+        (string) ($_POST['itemtype'] ?? ''),
+        (int) ($_POST['items_id'] ?? 0),
+        (string) ($_POST['field'] ?? 'serial'),
+        (string) ($_POST['code'] ?? ''),
+        !empty($_POST['overwrite'])
+    );
+    Session::addMessageAfterRedirect(
+        htmlspecialchars($result['message']),
+        false,
+        $result['ok'] ? INFO : ERROR
+    );
+    Html::redirect($result['ok'] ? $result['url'] : $page_url);
+}
+
+// ---- Page ----
+$updatable = Scanner::getUpdatableTypes();
+
+// Optional preselected target asset (e.g. a link from an asset's page).
+$target = null;
+$pre_type = (string) ($_GET['itemtype'] ?? '');
+$pre_id   = (int) ($_GET['id'] ?? 0);
+if ($pre_id > 0 && in_array($pre_type, $updatable, true)) {
+    $candidate = new $pre_type();
+    if ($candidate->getFromDB($pre_id) && $candidate->can($pre_id, UPDATE)) {
+        $target = $candidate;
+    }
+}
+
+$asset_url = Scanner::webDir() . '/front/asset.php';
+
+Html::header(Scanner::getTypeName(), $_SERVER['PHP_SELF'], 'tools', Scanner::class);
+
+echo '<link rel="stylesheet" href="' . htmlspecialchars($asset_url) . '?f=css&v=' . PLUGIN_SERIALSCANNER_VERSION . '">';
+
+$config = [
+    'searchUrl' => Scanner::webDir() . '/ajax/search.php',
+    'autoOpen'  => true,
+    'i18n'      => [
+        'start'        => __('Start camera', 'serialscanner'),
+        'stop'         => __('Stop camera', 'serialscanner'),
+        'searching'    => __('Searching…', 'serialscanner'),
+        'none'         => __('No asset has this serial or inventory number.', 'serialscanner'),
+        'found'        => __('Found %d asset(s)', 'serialscanner'),
+        'serial'       => __('Serial number'),
+        'otherserial'  => __('Inventory number'),
+        'open'         => __('Open', 'serialscanner'),
+        'error'        => __('Search failed. Check your connection and try again.', 'serialscanner'),
+        'nocamera'     => __('The camera could not be started. Allow camera access in your browser, and make sure GLPI is opened over HTTPS.', 'serialscanner'),
+        'insecure'     => __('The camera only works when GLPI is opened over HTTPS.', 'serialscanner'),
+    ],
+];
+?>
+<div class="container-fluid ss-wrap">
+  <div class="card ss-card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-barcode me-2"></i><?php echo htmlspecialchars(Scanner::getTypeName()); ?></h3>
+    </div>
+    <div class="card-body">
+
+      <?php if ($target !== null) : ?>
+        <div class="alert alert-info ss-target">
+          <?php echo sprintf(
+              htmlspecialchars(__('Scanning for: %s', 'serialscanner')),
+              '<strong>' . htmlspecialchars($target::getTypeName(1) . ' - ' . $target->getName()) . '</strong>'
+          ); ?>
+        </div>
+      <?php endif; ?>
+
+      <div id="ss-reader" class="ss-reader"></div>
+      <div id="ss-camera-msg" class="alert alert-warning d-none"></div>
+
+      <div class="d-flex gap-2 my-3">
+        <button type="button" id="ss-toggle" class="btn btn-primary flex-fill">
+          <i class="ti ti-camera me-1"></i><span><?php echo htmlspecialchars(__('Start camera', 'serialscanner')); ?></span>
+        </button>
+      </div>
+
+      <form id="ss-manual" class="input-group mb-3" autocomplete="off">
+        <input type="text" id="ss-code" class="form-control" inputmode="text"
+               placeholder="<?php echo htmlspecialchars(__('Or type the number', 'serialscanner')); ?>">
+        <button class="btn btn-outline-secondary" type="submit"><i class="ti ti-search"></i></button>
+      </form>
+
+      <div id="ss-results" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <?php if (count($updatable) > 0) : ?>
+  <div class="card ss-card mt-3 d-none" id="ss-assign-card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-pencil me-2"></i><?php echo htmlspecialchars(__('Save this number to an asset', 'serialscanner')); ?></h3>
+    </div>
+    <div class="card-body">
+      <form method="post" action="<?php echo htmlspecialchars($page_url); ?>">
+        <div class="mb-3">
+          <label class="form-label"><?php echo htmlspecialchars(__('Scanned code', 'serialscanner')); ?></label>
+          <input type="text" name="code" id="ss-assign-code" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><?php echo htmlspecialchars(__('Asset', 'serialscanner')); ?></label>
+          <?php if ($target !== null) : ?>
+            <input type="hidden" name="itemtype" value="<?php echo htmlspecialchars($target::getType()); ?>">
+            <input type="hidden" name="items_id" value="<?php echo (int) $target->getID(); ?>">
+            <div class="form-control-plaintext"><?php echo htmlspecialchars($target::getTypeName(1) . ' - ' . $target->getName()); ?></div>
+          <?php else : ?>
+            <div class="ss-picker">
+              <?php Dropdown::showSelectItemFromItemtypes([
+                  'itemtypes'     => $updatable,
+                  'itemtype_name' => 'itemtype',
+                  'items_id_name' => 'items_id',
+                  'entity_restrict' => $_SESSION['glpiactiveentities'] ?? -1,
+              ]); ?>
+            </div>
+          <?php endif; ?>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><?php echo htmlspecialchars(__('Save as', 'serialscanner')); ?></label>
+          <select name="field" class="form-select">
+            <option value="serial"><?php echo htmlspecialchars(__('Serial number')); ?></option>
+            <option value="otherserial"><?php echo htmlspecialchars(__('Inventory number')); ?></option>
+          </select>
+        </div>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="overwrite" value="1" id="ss-overwrite">
+          <label class="form-check-label" for="ss-overwrite"><?php echo htmlspecialchars(__('Overwrite an existing number', 'serialscanner')); ?></label>
+        </div>
+
+        <button type="submit" name="assign" value="1" class="btn btn-success w-100">
+          <i class="ti ti-device-floppy me-1"></i><?php echo htmlspecialchars(__('Save')); ?>
+        </button>
+      <?php Html::closeForm(); ?>
+    </div>
+  </div>
+  <?php endif; ?>
+</div>
+
+<script>window.SerialScannerConfig = <?php echo json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;</script>
+<script src="<?php echo htmlspecialchars($asset_url); ?>?f=lib&v=2.3.8"></script>
+<script src="<?php echo htmlspecialchars($asset_url); ?>?f=js&v=<?php echo PLUGIN_SERIALSCANNER_VERSION; ?>"></script>
+<?php
+Html::footer();
