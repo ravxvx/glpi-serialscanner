@@ -380,6 +380,11 @@
         var html = '<div class="ss-code d-flex align-items-center gap-2"><span class="flex-fill">' + esc(code) + '</span>' +
             '<button type="button" class="btn btn-sm btn-outline-secondary ss-copy" data-copy="' + esc(code) + '">' +
             '<i class="ti ti-copy me-1"></i><span>' + esc(t.copy) + '</span></button></div>';
+        // "New scan" right under the number, so it is visible without scrolling
+        // (except for unusable codes, which get their own "Scan the S/N barcode" button).
+        if (results.length || (data.note !== 'opaque' && data.note !== 'url')) {
+            html += newScanHtml('mb-3');
+        }
         if (data.raw && data.raw !== code) {
             html += '<div class="small text-muted mb-2 ss-raw">' + esc(t.rawcode) + ': ' + esc(data.raw) + '</div>';
         }
@@ -408,7 +413,6 @@
 
         if (!results.length) {
             html += '<div class="alert alert-warning mb-0">' + esc(t.none) + '</div>';
-            html += newScanHtml();
             box.innerHTML = html;
             bindCopy(box);
             bindNewScan(box);
@@ -491,14 +495,14 @@
             });
         }
         var ns = document.createElement('div');
-        ns.innerHTML = newScanHtml();
+        ns.innerHTML = newScanHtml('mt-3');
         box.appendChild(ns);
         bindNewScan(box);
     }
 
-    function newScanHtml() {
-        return '<button type="button" class="btn btn-outline-primary btn-lg w-100 mt-3 ss-newscan">' +
-            '<i class="ti ti-scan me-2"></i>' + esc(t.newscan) + '</button>';
+    function newScanHtml(spacing) {
+        return '<button type="button" class="btn btn-primary btn-lg w-100 ' + (spacing || '') + ' ss-newscan">' +
+            '<i class="ti ti-camera me-2"></i>' + esc(t.newscan) + '</button>';
     }
 
     function bindNewScan(root) {
