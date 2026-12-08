@@ -71,6 +71,7 @@
 .ss-wrap {
     --ss-navy: #7a4a2a; --ss-navy-dark: #5c3519; --ss-navy-soft: #f6eee7;
     --ss-maroon: #8c1d40; --ss-maroon-soft: #f8eaf0;
+    --ss-yellow: #fcc858; --ss-yellow-dark: #f0b429; --ss-yellow-soft: #fff6dc;
     --ss-green: #12915a; --ss-green-dark: #0c6e44; --ss-green-soft: #e6f6ee;
     --ss-rose: #c8344f; --ss-rose-dark: #9c2239; --ss-rose-soft: #fdecef;
 }
@@ -90,14 +91,18 @@
 .ss-wrap .btn-success:hover { background: var(--ss-green-dark) !important; }
 .ss-wrap [data-ss-mode].active { background: var(--ss-navy) !important; border-color: var(--ss-navy) !important; color: #fff !important; }
 .ss-wrap .ss-code { background: var(--ss-navy-soft); color: var(--ss-navy-dark); }
-.ss-wrap .ss-newscan { box-shadow: 0 4px 14px rgba(122, 74, 42, .35); }
-
-/* ASUS warranty: maroon outline, so it is clearly a different kind of button. */
-.ss-wrap .ss-asus, .ss-wrap .ss-asus:focus {
-    background: var(--ss-maroon-soft) !important; color: var(--ss-maroon) !important;
-    border: 2px solid var(--ss-maroon) !important;
+.ss-wrap .ss-newscan, .ss-wrap .ss-newscan:focus {
+    background: var(--ss-yellow) !important; border-color: var(--ss-yellow-dark) !important; color: var(--ss-navy-dark) !important;
+    box-shadow: 0 4px 14px rgba(240, 180, 41, .45);
 }
-.ss-wrap .ss-asus:hover, .ss-wrap .ss-asus:active { background: var(--ss-maroon) !important; color: #fff !important; }
+.ss-wrap .ss-newscan:hover, .ss-wrap .ss-newscan:active { background: var(--ss-yellow-dark) !important; }
+
+/* ASUS warranty: soft yellow with a darker yellow outline. */
+.ss-wrap .ss-asus, .ss-wrap .ss-asus:focus {
+    background: var(--ss-yellow-soft) !important; color: var(--ss-navy-dark) !important;
+    border: 2px solid var(--ss-yellow-dark) !important;
+}
+.ss-wrap .ss-asus:hover, .ss-wrap .ss-asus:active { background: var(--ss-yellow) !important; }
 
 /* LADP / BYOD status: soft tinted cards instead of solid red/green blocks. */
 .ss-wrap .ss-flag-yes { background: var(--ss-green-soft); color: var(--ss-green-dark); }
