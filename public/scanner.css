@@ -145,8 +145,13 @@
 .ss-wrap .ss-flag-yes { background: var(--ss-green-bg); color: var(--ss-green-dark); }
 .ss-wrap .ss-flag-no { background: var(--ss-red-bg); color: var(--ss-red-dark); }
 .ss-wrap .ss-flag-unset { background: var(--ss-page); color: var(--ss-muted); }
-.ss-wrap .ss-flags-big .ss-flag { font-size: 1.4rem; font-weight: 700; padding: 14px 16px; border-radius: 12px; border-width: 1px; box-sizing: border-box; }
-.ss-wrap .ss-flags-big .ss-flag i { font-size: 1.7rem; }
+/* Big status = pills in a row, so they do not look like the "Set ..." buttons. */
+.ss-wrap .ss-flags-big { flex-direction: row; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ss-wrap .ss-flags-big .ss-flag {
+    display: inline-flex; width: auto; gap: 6px; padding: 7px 14px; border-radius: 999px;
+    font-size: 1.05rem; font-weight: 700; letter-spacing: 0; border: 1px solid transparent; box-sizing: border-box;
+}
+.ss-wrap .ss-flags-big .ss-flag i { font-size: 1.2rem; }
 .ss-wrap .ss-flags-big .ss-flag-yes { background: var(--ss-green-bg); color: var(--ss-green-dark); border-color: #86EFAC; }
 .ss-wrap .ss-flags-big .ss-flag-no { background: var(--ss-red-bg); color: var(--ss-red-dark); border-color: #FCA5A5; }
 .ss-wrap .ss-noladp { background: var(--ss-amber-bg); color: var(--ss-amber-dark); border: 1px solid var(--ss-amber); border-radius: 10px; }
@@ -162,13 +167,30 @@
 
 /* Update actions and new-asset switches: solid green / red */
 .ss-wrap .ss-setflags .small { color: var(--ss-muted); text-transform: uppercase; letter-spacing: .04em; font-size: .8rem; }
-.ss-wrap .ss-setflag, .ss-wrap .ss-cflag { min-height: 52px; font-size: 1.1rem; border-radius: 10px; }
-.ss-wrap .ss-setflag.btn-success, .ss-wrap .ss-cflag-input:checked + .ss-cflag {
-    background: var(--ss-green) !important; border: 1px solid var(--ss-green) !important;
+.ss-wrap .ss-setflag { min-height: 52px; font-size: 1.1rem; border-radius: 10px; }
+.ss-wrap .ss-setflag.btn-success { background: var(--ss-green) !important; border: 1px solid var(--ss-green) !important; }
+.ss-wrap .ss-setflag.btn-danger { background: var(--ss-red) !important; border: 1px solid var(--ss-red) !important; }
+
+/* New-asset form: LADP / BYOD as Yes/No switches (same checkbox, only the look changes). */
+.ss-wrap .ss-cflag, .ss-wrap .ss-cflag-input:checked + .ss-cflag {
+    position: relative; justify-content: flex-start; text-align: left;
+    min-height: 52px; padding: 10px 84px 10px 14px; border-radius: 10px;
+    font-size: 1.05rem; font-weight: 600;
+    background: #fff !important; color: var(--ss-text) !important; border: 1px solid var(--ss-border) !important;
 }
-.ss-wrap .ss-setflag.btn-danger, .ss-wrap .ss-cflag {
-    background: var(--ss-red) !important; border: 1px solid var(--ss-red) !important;
+.ss-wrap .ss-cflag .ss-cflag-off i { color: var(--ss-red); }
+.ss-wrap .ss-cflag .ss-cflag-on i { color: var(--ss-green); }
+.ss-wrap .ss-cflag::before {               /* track */
+    content: ""; position: absolute; right: 14px; top: 50%; width: 54px; height: 30px; margin-top: -15px;
+    border-radius: 999px; background: #CBD5E1; transition: background .15s;
 }
+.ss-wrap .ss-cflag::after {                /* knob */
+    content: ""; position: absolute; right: 42px; top: 50%; width: 24px; height: 24px; margin-top: -12px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .3); transition: right .15s;
+}
+.ss-wrap .ss-cflag-input:checked + .ss-cflag::before { background: var(--ss-green); }
+.ss-wrap .ss-cflag-input:checked + .ss-cflag::after { right: 17px; }
+.ss-wrap .ss-cflag-input:checked + .ss-cflag { border-color: #86EFAC !important; background: var(--ss-green-bg) !important; }
 .ss-wrap .ss-cflag-input:focus-visible + .ss-cflag { outline: 3px solid var(--ss-blue); outline-offset: 2px; }
 
 /* Add new asset: switches on a light grey panel */
