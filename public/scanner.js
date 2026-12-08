@@ -472,11 +472,11 @@
             var noLadp = (one.flags || []).some(function (f) { return /ladp/i.test(f.label + ' ' + (f.name || '')) && f.value === false; });
             extra.innerHTML = flagsHtml(one.flags, true) +
                 (noLadp ? '<div class="alert alert-warning ss-noladp mt-2 mb-0"><i class="ti ti-alert-triangle me-2"></i>' + esc(t.noladp) + '</div>' : '') +
-                (isAsus ? '<button type="button" class="btn btn-primary btn-lg w-100 mt-3 ss-asus">' +
+                (isAsus ? '<button type="button" class="btn btn-lg w-100 mt-3 ss-asus">' +
                     '<i class="ti ti-shield-check me-2"></i>' + esc(t.asuscheck) + '</button>' +
                     '<div class="alert alert-info py-2 mt-2 mb-0 d-none ss-asus-msg"></div>' : '') +
                 setHtml +
-                '<a class="btn btn-primary btn-lg w-100 mt-3 ss-open" href="' + esc(one.url) + '">' +
+                '<a class="btn btn-outline-primary btn-lg w-100 mt-3 ss-open" href="' + esc(one.url) + '">' +
                 '<i class="ti ti-external-link me-2"></i>' + esc(t.openasset) + '</a>';
             box.appendChild(extra);
 
@@ -494,9 +494,6 @@
                 });
             });
         }
-        var ns = document.createElement('div');
-        ns.innerHTML = newScanHtml('mt-3');
-        box.appendChild(ns);
         bindNewScan(box);
     }
 

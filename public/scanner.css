@@ -64,3 +64,54 @@
 .ss-cflag-input:checked + .ss-cflag .ss-cflag-off { display: none; }
 .ss-cflag-input:focus-visible + .ss-cflag { outline: 3px solid #206bc4; outline-offset: 2px; }
 .ss-cflag-input { position: absolute; clip: rect(0, 0, 0, 0); pointer-events: none; }
+
+/* ---- Colours (1.13.0): navy + maroon from the school branding, soft green/rose for Yes/No.
+   Scoped to the scanner page and set explicitly, so a theme's primary colour (e.g. yellow)
+   does not turn every button the same. ---- */
+.ss-wrap {
+    --ss-navy: #1f3a68; --ss-navy-dark: #162b4f; --ss-navy-soft: #eaf0fa;
+    --ss-maroon: #8c1d40; --ss-maroon-soft: #f8eaf0;
+    --ss-green: #12915a; --ss-green-dark: #0c6e44; --ss-green-soft: #e6f6ee;
+    --ss-rose: #c8344f; --ss-rose-dark: #9c2239; --ss-rose-soft: #fdecef;
+}
+.ss-wrap .card.ss-card { border-radius: 14px; border: 0; box-shadow: 0 2px 10px rgba(22, 43, 79, .08); }
+.ss-wrap .btn { border-radius: 10px; }
+.ss-wrap .btn-primary, .ss-wrap .btn-primary:focus {
+    background: var(--ss-navy) !important; border-color: var(--ss-navy) !important; color: #fff !important;
+}
+.ss-wrap .btn-primary:hover, .ss-wrap .btn-primary:active { background: var(--ss-navy-dark) !important; border-color: var(--ss-navy-dark) !important; }
+.ss-wrap .btn-outline-primary {
+    background: #fff !important; color: var(--ss-navy) !important; border: 2px solid var(--ss-navy) !important; font-weight: 600;
+}
+.ss-wrap .btn-outline-primary:hover, .ss-wrap .btn-outline-primary:active { background: var(--ss-navy-soft) !important; }
+.ss-wrap .btn-success, .ss-wrap .btn-success:focus {
+    background: var(--ss-green) !important; border-color: var(--ss-green) !important; color: #fff !important;
+}
+.ss-wrap .btn-success:hover { background: var(--ss-green-dark) !important; }
+.ss-wrap [data-ss-mode].active { background: var(--ss-navy) !important; border-color: var(--ss-navy) !important; color: #fff !important; }
+.ss-wrap .ss-code { background: var(--ss-navy-soft); color: var(--ss-navy-dark); }
+.ss-wrap .ss-newscan { box-shadow: 0 4px 14px rgba(31, 58, 104, .35); }
+
+/* ASUS warranty: maroon outline, so it is clearly a different kind of button. */
+.ss-wrap .ss-asus, .ss-wrap .ss-asus:focus {
+    background: var(--ss-maroon-soft) !important; color: var(--ss-maroon) !important;
+    border: 2px solid var(--ss-maroon) !important;
+}
+.ss-wrap .ss-asus:hover, .ss-wrap .ss-asus:active { background: var(--ss-maroon) !important; color: #fff !important; }
+
+/* LADP / BYOD status: soft tinted cards instead of solid red/green blocks. */
+.ss-wrap .ss-flag-yes { background: var(--ss-green-soft); color: var(--ss-green-dark); }
+.ss-wrap .ss-flag-no { background: var(--ss-rose-soft); color: var(--ss-rose-dark); }
+.ss-wrap .ss-flags-big .ss-flag { font-size: 1.6rem; padding: 14px 16px; border-width: 2px; }
+.ss-wrap .ss-flags-big .ss-flag i { font-size: 1.9rem; }
+.ss-wrap .ss-flags-big .ss-flag-yes { background: var(--ss-green-soft); color: var(--ss-green-dark); border-color: #8fd5b3; }
+.ss-wrap .ss-flags-big .ss-flag-no { background: var(--ss-rose-soft); color: var(--ss-rose-dark); border-color: #f1a9b7; }
+
+/* "Set ...: Yes/No" buttons and the new-asset switches: solid, in the same green/rose. */
+.ss-wrap .ss-setflag.btn-success, .ss-wrap .ss-cflag-input:checked + .ss-cflag {
+    background: var(--ss-green) !important; border: 2px solid var(--ss-green-dark) !important;
+}
+.ss-wrap .ss-setflag.btn-danger, .ss-wrap .ss-cflag {
+    background: var(--ss-rose) !important; border: 2px solid var(--ss-rose-dark) !important;
+}
+.ss-wrap .ss-cflag-input:focus-visible + .ss-cflag { outline-color: var(--ss-navy); }

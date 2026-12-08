@@ -226,7 +226,7 @@ $config = [
           <label class="form-label"><?php echo htmlspecialchars(__('Inventory number')); ?></label>
           <input type="text" name="otherserial" class="form-control" autocomplete="off">
         </div>
-        <button type="button" class="btn btn-primary btn-lg w-100 mb-2 ss-asus" id="ss-create-asus">
+        <button type="button" class="btn btn-lg w-100 mb-2 ss-asus" id="ss-create-asus">
           <i class="ti ti-shield-check me-2"></i><?php echo htmlspecialchars(__('Check warranty on the ASUS website', 'serialscanner')); ?>
         </button>
         <div class="alert alert-info py-2 mb-3 d-none ss-asus-msg" id="ss-create-asus-msg"></div>
