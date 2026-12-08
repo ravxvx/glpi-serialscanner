@@ -151,6 +151,7 @@ $config = [
         'setflags'     => __('Update after checking:', 'serialscanner'),
         'copy'         => __('Copy', 'serialscanner'),
         'copied'       => __('Copied', 'serialscanner'),
+        'newscan'      => __('New scan', 'serialscanner'),
         'noladp'       => __('No LADP: a loan device is needed if this device goes for repair.', 'serialscanner'),
     ],
 ];
@@ -261,6 +262,11 @@ $config = [
       <?php Html::closeForm(); ?>
     </div>
   </div>
+  <?php if (count($updatable) > 0) : ?>
+  <button type="button" id="ss-assign-toggle" class="btn btn-link w-100 mt-2 d-none">
+    <i class="ti ti-pencil me-1"></i><?php echo htmlspecialchars(__('Or save this number to an existing asset', 'serialscanner')); ?>
+  </button>
+  <?php endif; ?>
   <?php endif; ?>
 
   <?php if (count($updatable) > 0) : ?>
