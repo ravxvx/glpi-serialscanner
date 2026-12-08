@@ -395,6 +395,7 @@
             bindCopy(box);
             prefillAssign('', false);
             prefillCreate('', false);
+            if ($('ss-assign-toggle')) { $('ss-assign-toggle').classList.add('d-none'); }
             $('ss-rescan').addEventListener('click', function () {
                 setMode('barcode').then(function () {
                     box.innerHTML = '';
@@ -407,11 +408,18 @@
 
         if (!results.length) {
             html += '<div class="alert alert-warning mb-0">' + esc(t.none) + '</div>';
+            html += newScanHtml();
             box.innerHTML = html;
             bindCopy(box);
-            prefillAssign(code, true);
+            bindNewScan(box);
             // A link without a serial is not worth creating an asset from.
-            prefillCreate(code, data.note !== 'url');
+            var canCreate = data.note !== 'url' && !!$('ss-create-card');
+            prefillCreate(code, canCreate);
+            // New device: only the "Add asset" form. Saving to an existing asset stays
+            // folded away behind a small button, so it does not ask to pick an asset.
+            prefillAssign(code, !canCreate);
+            var toggle = $('ss-assign-toggle');
+            if (toggle) { toggle.classList.toggle('d-none', !canCreate); }
             var card = (data.note !== 'url' && $('ss-create-card')) || $('ss-assign-card');
             if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
             return;
@@ -438,6 +446,7 @@
         // Matches found: keep the save form available but out of the way.
         prefillAssign(code, false);
         prefillCreate(code, false);
+        if ($('ss-assign-toggle')) { $('ss-assign-toggle').classList.add('d-none'); }
 
         if (results.length === 1) {
             // Single match: big Yes/No panel (e.g. LADP) and an Open button. No automatic redirect.
@@ -481,6 +490,42 @@
                 });
             });
         }
+        var ns = document.createElement('div');
+        ns.innerHTML = newScanHtml();
+        box.appendChild(ns);
+        bindNewScan(box);
+    }
+
+    function newScanHtml() {
+        return '<button type="button" class="btn btn-outline-primary btn-lg w-100 mt-3 ss-newscan">' +
+            '<i class="ti ti-scan me-2"></i>' + esc(t.newscan) + '</button>';
+    }
+
+    function bindNewScan(root) {
+        root.querySelectorAll('.ss-newscan').forEach(function (b) {
+            b.addEventListener('click', newScan);
+        });
+    }
+
+    /** Clear the last result and open the camera for the next device. */
+    function newScan() {
+        $('ss-results').innerHTML = '';
+        $('ss-code').value = '';
+        prefillCreate('', false);
+        prefillAssign('', false);
+        var toggle = $('ss-assign-toggle');
+        if (toggle) { toggle.classList.add('d-none'); }
+        var msg = $('ss-assign-msg');
+        if (msg) { msg.classList.add('d-none'); }
+        lastCode = '';
+        // Drop ?code=... so a reload does not show the previous device again.
+        try {
+            if (window.history && history.replaceState && /[?&]code=/.test(location.search)) {
+                history.replaceState(null, '', location.pathname);
+            }
+        } catch (e) {}
+        $('ss-reader').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (!running) { startCamera(); }
     }
 
     /** ASUS warranty button: copy the serial, then open the ASUS page. */
@@ -579,6 +624,17 @@
         bindAsus($('ss-create-asus'), $('ss-create-asus-msg'), function () {
             return ($('ss-create-serial') || {}).value || $('ss-code').value;
         });
+        var assignToggle = $('ss-assign-toggle');
+        if (assignToggle) {
+            assignToggle.addEventListener('click', function () {
+                assignToggle.classList.add('d-none');
+                var c = $('ss-assign-card');
+                if (c) {
+                    c.classList.remove('d-none');
+                    c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }
         $('ss-manual').addEventListener('submit', function (e) {
             e.preventDefault();
             lookup($('ss-code').value);

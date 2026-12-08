@@ -43,7 +43,8 @@ if (isset($_POST['create'])) {
         (string) ($_POST['name'] ?? ''),
         (string) ($_POST['serial'] ?? ''),
         (string) ($_POST['otherserial'] ?? ''),
-        (int) ($_POST['locations_id'] ?? 0)
+        (int) ($_POST['locations_id'] ?? 0),
+        (int) ($_POST['states_id'] ?? 0)
     );
     // Yes/No fields ticked in the form (e.g. LADP after checking the ASUS warranty).
     if ($result['ok'] && !empty($result['id'])) {
@@ -151,6 +152,7 @@ $config = [
         'setflags'     => __('Update after checking:', 'serialscanner'),
         'copy'         => __('Copy', 'serialscanner'),
         'copied'       => __('Copied', 'serialscanner'),
+        'newscan'      => __('New scan', 'serialscanner'),
         'noladp'       => __('No LADP: a loan device is needed if this device goes for repair.', 'serialscanner'),
     ],
 ];
@@ -251,6 +253,10 @@ $config = [
           <label class="form-label"><?php echo htmlspecialchars(__('Location')); ?></label>
           <?php Location::dropdown(['name' => 'locations_id', 'entity' => Session::getActiveEntity()]); ?>
         </div>
+        <div class="mb-3 ss-picker">
+          <label class="form-label"><?php echo htmlspecialchars(__('Status')); ?></label>
+          <?php State::dropdown(['name' => 'states_id', 'entity' => Session::getActiveEntity()]); ?>
+        </div>
         <div class="form-hint mb-3"><?php echo htmlspecialchars(sprintf(
             __('Created in the entity: %s. Other details can be filled in on the asset page.', 'serialscanner'),
             Dropdown::getDropdownName('glpi_entities', Session::getActiveEntity())
@@ -261,6 +267,11 @@ $config = [
       <?php Html::closeForm(); ?>
     </div>
   </div>
+  <?php if (count($updatable) > 0) : ?>
+  <button type="button" id="ss-assign-toggle" class="btn btn-link w-100 mt-2 d-none">
+    <i class="ti ti-pencil me-1"></i><?php echo htmlspecialchars(__('Or save this number to an existing asset', 'serialscanner')); ?>
+  </button>
+  <?php endif; ?>
   <?php endif; ?>
 
   <?php if (count($updatable) > 0) : ?>

@@ -105,7 +105,7 @@ class Scanner extends CommonGLPI
      *
      * @return array{ok: bool, message: string, url?: string, id?: int}
      */
-    public static function create(string $itemtype, string $name, string $serial, string $otherserial, int $locations_id): array
+    public static function create(string $itemtype, string $name, string $serial, string $otherserial, int $locations_id, int $states_id = 0): array
     {
         $serial      = self::normalizeCode($serial);
         $otherserial = self::normalizeCode($otherserial);
@@ -136,6 +136,9 @@ class Scanner extends CommonGLPI
         ];
         if ($locations_id > 0) {
             $input['locations_id'] = $locations_id;
+        }
+        if ($states_id > 0) {
+            $input['states_id'] = $states_id;
         }
 
         /** @var CommonDBTM $item */
