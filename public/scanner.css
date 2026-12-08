@@ -65,11 +65,11 @@
 .ss-cflag-input:focus-visible + .ss-cflag { outline: 3px solid #206bc4; outline-offset: 2px; }
 .ss-cflag-input { position: absolute; clip: rect(0, 0, 0, 0); pointer-events: none; }
 
-/* ---- Colours (1.13.0): navy + maroon from the school branding, soft green/rose for Yes/No.
+/* ---- Colours (1.13.0): brown (user choice) + maroon from the school logo, soft green/rose for Yes/No.
    Scoped to the scanner page and set explicitly, so a theme's primary colour (e.g. yellow)
    does not turn every button the same. ---- */
 .ss-wrap {
-    --ss-navy: #1f3a68; --ss-navy-dark: #162b4f; --ss-navy-soft: #eaf0fa;
+    --ss-navy: #7a4a2a; --ss-navy-dark: #5c3519; --ss-navy-soft: #f6eee7;
     --ss-maroon: #8c1d40; --ss-maroon-soft: #f8eaf0;
     --ss-green: #12915a; --ss-green-dark: #0c6e44; --ss-green-soft: #e6f6ee;
     --ss-rose: #c8344f; --ss-rose-dark: #9c2239; --ss-rose-soft: #fdecef;
@@ -90,7 +90,7 @@
 .ss-wrap .btn-success:hover { background: var(--ss-green-dark) !important; }
 .ss-wrap [data-ss-mode].active { background: var(--ss-navy) !important; border-color: var(--ss-navy) !important; color: #fff !important; }
 .ss-wrap .ss-code { background: var(--ss-navy-soft); color: var(--ss-navy-dark); }
-.ss-wrap .ss-newscan { box-shadow: 0 4px 14px rgba(31, 58, 104, .35); }
+.ss-wrap .ss-newscan { box-shadow: 0 4px 14px rgba(122, 74, 42, .35); }
 
 /* ASUS warranty: maroon outline, so it is clearly a different kind of button. */
 .ss-wrap .ss-asus, .ss-wrap .ss-asus:focus {
