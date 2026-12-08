@@ -229,6 +229,7 @@
     }
 
     function startCamera() {
+        showStart(true);
         if (!window.isSecureContext) {
             showCameraMsg(t.insecure);
             return;
@@ -374,8 +375,16 @@
         });
     }
 
+    /** Start/Stop camera row: hidden while a result is shown ("New scan" takes its place). */
+    function showStart(show) {
+        var b = $('ss-toggle');
+        var row = b && b.parentNode;
+        if (row) { row.classList.toggle('d-none', !show); }
+    }
+
     function renderResults(code, results, data) {
         data = data || {};
+        showStart(false);
         var box = $('ss-results');
         var html = '<div class="ss-code d-flex align-items-center gap-2"><span class="flex-fill">' + esc(code) + '</span>' +
             '<button type="button" class="btn btn-sm btn-outline-secondary ss-copy" data-copy="' + esc(code) + '">' +
