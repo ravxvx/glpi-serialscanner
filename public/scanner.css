@@ -65,58 +65,116 @@
 .ss-cflag-input:focus-visible + .ss-cflag { outline: 3px solid #206bc4; outline-offset: 2px; }
 .ss-cflag-input { position: absolute; clip: rect(0, 0, 0, 0); pointer-events: none; }
 
-/* ---- Colours (1.13.0): brown (user choice) + maroon from the school logo, soft green/rose for Yes/No.
-   Scoped to the scanner page and set explicitly, so a theme's primary colour (e.g. yellow)
-   does not turn every button the same. ---- */
+/* ---- Design (1.14.0): modern IT dashboard look, navy + white with blue actions.
+   Palette given by the user. Scoped to the scanner page and set explicitly, so the
+   GLPI theme's primary colour does not change these buttons. Visual only: no class
+   or id used by scanner.js is renamed. ---- */
 .ss-wrap {
-    --ss-navy: #7a4a2a; --ss-navy-dark: #5c3519; --ss-navy-soft: #f6eee7;
-    --ss-maroon: #8c1d40; --ss-maroon-soft: #f8eaf0;
-    --ss-yellow: #fcc858; --ss-yellow-dark: #f0b429; --ss-yellow-soft: #fff6dc;
-    --ss-green: #12915a; --ss-green-dark: #0c6e44; --ss-green-soft: #e6f6ee;
-    --ss-rose: #c8344f; --ss-rose-dark: #9c2239; --ss-rose-soft: #fdecef;
+    --ss-navy: #243B5A;
+    --ss-blue: #2563EB; --ss-blue-hover: #1D4ED8; --ss-blue-soft: #EFF4FF;
+    --ss-green: #16A34A; --ss-green-dark: #15803D; --ss-green-bg: #DCFCE7;
+    --ss-red: #DC3545; --ss-red-dark: #B02A37; --ss-red-bg: #FEE2E2;
+    --ss-amber: #F59E0B; --ss-amber-dark: #B45309; --ss-amber-bg: #FEF3C7;
+    --ss-page: #F1F5F9; --ss-card: #FFFFFF; --ss-text: #1E293B; --ss-muted: #64748B; --ss-border: #E2E8F0;
+    color: var(--ss-text);
+    padding-top: 12px; padding-bottom: 24px;
 }
-.ss-wrap .card.ss-card { border-radius: 14px; border: 0; box-shadow: 0 2px 10px rgba(22, 43, 79, .08); }
-.ss-wrap .btn { border-radius: 10px; }
+.ss-wrap .text-muted, .ss-wrap .form-hint { color: var(--ss-muted) !important; }
+
+/* Cards */
+.ss-wrap .card.ss-card {
+    background: var(--ss-card); border: 1px solid var(--ss-border); border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 4px 14px rgba(15, 23, 42, .05);
+    overflow: hidden;
+}
+.ss-wrap .ss-card .card-header {
+    background: var(--ss-card); border-bottom: 1px solid var(--ss-border); padding: 14px 18px;
+}
+.ss-wrap .ss-card .card-title { color: var(--ss-navy); font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; }
+.ss-wrap .ss-card .card-title .ti { color: var(--ss-blue); font-size: 1.3rem; }
+.ss-wrap .ss-card .card-body { padding: 18px; }
+.ss-wrap .form-label { color: var(--ss-text); font-weight: 600; font-size: .9rem; }
+.ss-wrap .form-control, .ss-wrap .form-select {
+    border: 1px solid var(--ss-border); border-radius: 8px; min-height: 44px; color: var(--ss-text);
+}
+.ss-wrap .form-control:focus, .ss-wrap .form-select:focus {
+    border-color: var(--ss-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .18);
+}
+
+/* Buttons: same heights, 10px radius, easy to tap */
+.ss-wrap .btn { border-radius: 10px; min-height: 44px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.ss-wrap .btn-lg { min-height: 52px; font-size: 1.05rem; }
+.ss-wrap .btn-sm { min-height: 32px; border-radius: 8px; }
 .ss-wrap .btn-primary, .ss-wrap .btn-primary:focus {
-    background: var(--ss-navy) !important; border-color: var(--ss-navy) !important; color: #fff !important;
+    background: var(--ss-blue) !important; border-color: var(--ss-blue) !important; color: #fff !important;
 }
-.ss-wrap .btn-primary:hover, .ss-wrap .btn-primary:active { background: var(--ss-navy-dark) !important; border-color: var(--ss-navy-dark) !important; }
-.ss-wrap .btn-outline-primary {
-    background: #fff !important; color: var(--ss-navy) !important; border: 2px solid var(--ss-navy) !important; font-weight: 600;
+.ss-wrap .btn-primary:hover, .ss-wrap .btn-primary:active { background: var(--ss-blue-hover) !important; border-color: var(--ss-blue-hover) !important; }
+.ss-wrap .btn-outline-primary, .ss-wrap .btn-outline-primary:focus {
+    background: #fff !important; color: var(--ss-blue) !important; border: 2px solid var(--ss-blue) !important;
 }
-.ss-wrap .btn-outline-primary:hover, .ss-wrap .btn-outline-primary:active { background: var(--ss-navy-soft) !important; }
+.ss-wrap .btn-outline-primary:hover, .ss-wrap .btn-outline-primary:active { background: var(--ss-blue-soft) !important; }
+.ss-wrap .btn-outline-secondary { background: #fff; color: var(--ss-text); border: 1px solid var(--ss-border); }
+.ss-wrap .btn-outline-secondary:hover { background: var(--ss-page); color: var(--ss-text); }
 .ss-wrap .btn-success, .ss-wrap .btn-success:focus {
     background: var(--ss-green) !important; border-color: var(--ss-green) !important; color: #fff !important;
 }
 .ss-wrap .btn-success:hover { background: var(--ss-green-dark) !important; }
-.ss-wrap [data-ss-mode].active { background: var(--ss-navy) !important; border-color: var(--ss-navy) !important; color: #fff !important; }
-.ss-wrap .ss-code { background: var(--ss-navy-soft); color: var(--ss-navy-dark); }
-.ss-wrap .ss-newscan, .ss-wrap .ss-newscan:focus {
-    background: var(--ss-yellow) !important; border-color: var(--ss-yellow-dark) !important; color: var(--ss-navy-dark) !important;
-    box-shadow: 0 4px 14px rgba(240, 180, 41, .45);
-}
-.ss-wrap .ss-newscan:hover, .ss-wrap .ss-newscan:active { background: var(--ss-yellow-dark) !important; }
+.ss-wrap .btn-link { color: var(--ss-blue); font-weight: 600; }
 
-/* ASUS warranty: soft yellow with a darker yellow outline. */
+/* Barcode / All codes switch */
+.ss-wrap .btn-group [data-ss-mode] { background: #fff !important; color: var(--ss-text) !important; border: 1px solid var(--ss-border) !important; min-height: 44px; }
+.ss-wrap .btn-group [data-ss-mode].active { background: var(--ss-blue) !important; border-color: var(--ss-blue) !important; color: #fff !important; }
+
+/* Scanned number and New scan */
+.ss-wrap .ss-code {
+    background: var(--ss-page); color: var(--ss-text); border: 1px solid var(--ss-border);
+    border-radius: 10px; padding: 10px 14px;
+}
+.ss-wrap .ss-newscan { min-height: 56px; font-size: 1.15rem; box-shadow: 0 4px 12px rgba(37, 99, 235, .28); }
+
+/* Asset result */
+.ss-wrap .list-group-item.ss-hit {
+    border: 1px solid var(--ss-border); border-radius: 12px !important; padding: 14px 16px; margin-bottom: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.ss-wrap .ss-hit .fw-bold { font-size: 1.15rem; color: var(--ss-navy); }
+.ss-wrap .ss-hit .ti:first-child { color: var(--ss-blue); }
+.ss-wrap .ss-hit .small { color: var(--ss-muted); }
+
+/* LADP / BYOD status: light tinted cards with check / cross */
+.ss-wrap .ss-flag-yes { background: var(--ss-green-bg); color: var(--ss-green-dark); }
+.ss-wrap .ss-flag-no { background: var(--ss-red-bg); color: var(--ss-red-dark); }
+.ss-wrap .ss-flag-unset { background: var(--ss-page); color: var(--ss-muted); }
+.ss-wrap .ss-flags-big .ss-flag { font-size: 1.4rem; font-weight: 700; padding: 14px 16px; border-radius: 12px; border-width: 1px; box-sizing: border-box; }
+.ss-wrap .ss-flags-big .ss-flag i { font-size: 1.7rem; }
+.ss-wrap .ss-flags-big .ss-flag-yes { background: var(--ss-green-bg); color: var(--ss-green-dark); border-color: #86EFAC; }
+.ss-wrap .ss-flags-big .ss-flag-no { background: var(--ss-red-bg); color: var(--ss-red-dark); border-color: #FCA5A5; }
+.ss-wrap .ss-noladp { background: var(--ss-amber-bg); color: var(--ss-amber-dark); border: 1px solid var(--ss-amber); border-radius: 10px; }
+
+/* Warranty: amber */
 .ss-wrap .ss-asus, .ss-wrap .ss-asus:focus {
-    background: var(--ss-yellow-soft) !important; color: var(--ss-navy-dark) !important;
-    border: 2px solid var(--ss-yellow-dark) !important;
+    background: var(--ss-amber-bg) !important; color: var(--ss-amber-dark) !important;
+    border: 1px solid var(--ss-amber) !important;
 }
-.ss-wrap .ss-asus:hover, .ss-wrap .ss-asus:active { background: var(--ss-yellow) !important; }
+.ss-wrap .ss-asus:hover, .ss-wrap .ss-asus:active { background: #FDE68A !important; }
+.ss-wrap .ss-asus .ti { color: var(--ss-amber); }
+.ss-wrap .ss-asus-msg { border-radius: 10px; }
 
-/* LADP / BYOD status: soft tinted cards instead of solid red/green blocks. */
-.ss-wrap .ss-flag-yes { background: var(--ss-green-soft); color: var(--ss-green-dark); }
-.ss-wrap .ss-flag-no { background: var(--ss-rose-soft); color: var(--ss-rose-dark); }
-.ss-wrap .ss-flags-big .ss-flag { font-size: 1.6rem; padding: 14px 16px; border-width: 2px; }
-.ss-wrap .ss-flags-big .ss-flag i { font-size: 1.9rem; }
-.ss-wrap .ss-flags-big .ss-flag-yes { background: var(--ss-green-soft); color: var(--ss-green-dark); border-color: #8fd5b3; }
-.ss-wrap .ss-flags-big .ss-flag-no { background: var(--ss-rose-soft); color: var(--ss-rose-dark); border-color: #f1a9b7; }
-
-/* "Set ...: Yes/No" buttons and the new-asset switches: solid, in the same green/rose. */
+/* Update actions and new-asset switches: solid green / red */
+.ss-wrap .ss-setflags .small { color: var(--ss-muted); text-transform: uppercase; letter-spacing: .04em; font-size: .8rem; }
+.ss-wrap .ss-setflag, .ss-wrap .ss-cflag { min-height: 52px; font-size: 1.1rem; border-radius: 10px; }
 .ss-wrap .ss-setflag.btn-success, .ss-wrap .ss-cflag-input:checked + .ss-cflag {
-    background: var(--ss-green) !important; border: 2px solid var(--ss-green-dark) !important;
+    background: var(--ss-green) !important; border: 1px solid var(--ss-green) !important;
 }
 .ss-wrap .ss-setflag.btn-danger, .ss-wrap .ss-cflag {
-    background: var(--ss-rose) !important; border: 2px solid var(--ss-rose-dark) !important;
+    background: var(--ss-red) !important; border: 1px solid var(--ss-red) !important;
 }
-.ss-wrap .ss-cflag-input:focus-visible + .ss-cflag { outline-color: var(--ss-navy); }
+.ss-wrap .ss-cflag-input:focus-visible + .ss-cflag { outline: 3px solid var(--ss-blue); outline-offset: 2px; }
+
+/* Add new asset: switches on a light grey panel */
+.ss-wrap .ss-create-flags { background: var(--ss-page); border: 1px solid var(--ss-border); border-radius: 10px; padding: 12px 12px 4px; }
+
+@media (max-width: 576px) {
+    .ss-wrap { padding-left: 4px; padding-right: 4px; }
+    .ss-wrap .ss-card .card-body { padding: 14px; }
+}
